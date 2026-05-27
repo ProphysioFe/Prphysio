@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<!-- saved from url=(0068)file:///C:/Users/Usu%C3%A1rio/Downloads/clinica_fisioterapia_10.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProPhysio — Sistema de Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./Agenda ProPhysio_files/css2" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#c8530a;--teal-lt:#fdf0e8;--teal-md:#e86012;--teal-glow:rgba(200,83,10,.12);
+  --slate:#141414;--slate2:#1e1e1e;--slate3:#2a2a2a;
+  --bg:#f4f3f1;--surface:#ffffff;--surface2:#faf9f7;--brd:#e4e0d8;--brd2:#d0cabf;
+  --ink:#1a1710;--ink2:#4a4438;--ink3:#7a7268;--ink4:#b0a898;
+  --red:#c0392b;--red-lt:#fdf0ee;--amber:#b07b00;--amber-lt:#fdf6e3;
+  --blue:#1a5fa8;--blue-lt:#eaf1fb;
+  --rad:14px;--rad-sm:8px;--rad-xs:5px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── LAYOUT ── */
+#app{display:flex;min-height:100vh}
+#sidebar{width:240px;background:var(--slate);min-height:100vh;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;border-right:1px solid var(--slate2)}
+#main{flex:1;overflow-y:auto;max-height:100vh;background:var(--bg)}
+
+/* ── SIDEBAR ── */
+.sb-logo{padding:24px 22px 20px;border-bottom:1px solid var(--slate3)}
+.sb-logo-mark{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sb-logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#e86012,#c8530a);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.sb-logo h1{font-family:'Playfair Display',serif;color:#fff;font-size:19px;font-weight:500;letter-spacing:-.3px}
+.sb-logo p{color:#5a5048;font-size:11px;letter-spacing:.04em;text-transform:uppercase;font-weight:500;margin-top:1px}
+
+nav{padding:14px 0;flex:1}
+.nav-section{padding:18px 22px 7px;color:#4a4038;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 22px;color:#8a7a6a;cursor:pointer;transition:all .18s;font-size:13px;font-weight:400;border-left:2px solid transparent;margin:1px 0;position:relative}
+.nav-item:hover{color:#e0c8b0;background:rgba(255,255,255,.04)}
+.nav-item.active{color:#ffffff;background:rgba(200,83,10,.13);border-left-color:var(--teal-md);font-weight:500}
+.nav-item.active .nav-icon{color:var(--teal-md)}
+.nav-icon{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;transition:color .18s}
+.alert-badge{background:var(--red);color:#fff;border-radius:20px;font-size:10px;font-weight:600;padding:2px 7px;margin-left:auto;letter-spacing:.02em}
+.lock-icon{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;margin-left:auto;opacity:.35}
+
+.sb-footer{padding:16px 22px;border-top:1px solid var(--slate3)}
+.sb-date{color:#5a5048;font-size:11px;font-weight:500}
+.sb-pwd-link{color:#5a5048;font-size:11px;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:5px;transition:color .15s}
+.sb-pwd-link:hover{color:#c8530a}
+
+/* ── PAGES ── */
+.page{display:none;padding:32px 36px;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── PAGE HEADER ── */
+.page-header{margin-bottom:28px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-header-left h2{font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-.4px}
+.page-header-left p{color:var(--ink3);font-size:13px;margin-top:4px;font-weight:400}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:26px}
+.stat-card{background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal-md),var(--teal));opacity:0;transition:opacity .2s}
+.stat-card:hover::before{opacity:1}
+.stat-card .label{font-size:11px;color:var(--ink3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.stat-card .value{font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-.5px}
+.stat-card .sub{font-size:11px;color:var(--ink4);margin-top:4px}
+.stat-card.green .value{color:var(--teal)}
+.stat-card.danger .value{color:var(--red)}
+.stat-card.warn .value{color:var(--amber)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad);padding:22px;box-shadow:var(--shadow)}
+.card-sm{padding:14px 16px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--rad-sm);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;border:none;font-family:'Outfit',sans-serif;letter-spacing:.01em}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(200,83,10,.25)}
+.btn-primary:hover{background:#096558;box-shadow:0 4px 14px rgba(200,83,10,.3);transform:translateY(-1px)}
+.btn-primary:active{transform:none}
+.btn-secondary{background:var(--surface);border:1px solid var(--brd);color:var(--ink2)}
+.btn-secondary:hover{background:var(--bg);border-color:var(--brd2)}
+.btn-danger{background:var(--red-lt);color:var(--red);border:1px solid #f0c4be}
+.btn-danger:hover{background:#f9dbd8}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad-sm);width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink3);font-size:18px;transition:all .15s;box-shadow:var(--shadow)}
+.btn-icon:hover{background:var(--teal-lt);color:var(--teal);border-color:var(--teal-md)}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid.col3{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:600;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid var(--brd);border-radius:var(--rad-sm);font-size:13px;font-family:'Outfit',sans-serif;color:var(--ink);background:var(--surface2);transition:all .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--teal-md);background:var(--surface);box-shadow:0 0 0 3px var(--teal-glow)}
+.form-group textarea{resize:vertical;min-height:72px}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:1.5px solid var(--brd);margin-bottom:22px}
+.tab{padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink3);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:all .15s;letter-spacing:.01em}
+.tab:hover{color:var(--ink2)}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.02em}
+.badge-green{background:var(--teal-lt);color:var(--teal)}
+.badge-warn{background:var(--amber-lt);color:var(--amber)}
+.badge-danger{background:var(--red-lt);color:var(--red)}
+.badge-info{background:var(--blue-lt);color:var(--blue)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,18,16,.55);backdrop-filter:blur(3px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--rad);width:100%;max-width:700px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--brd)}
+.modal-header{padding:22px 26px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-header h3{font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.2px}
+.modal-body{padding:26px}
+.modal-footer{padding:18px 26px;border-top:1px solid var(--brd);display:flex;gap:10px;justify-content:flex-end;background:var(--surface2)}
+
+/* ── AGENDA ── */
+.agenda-nav{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.week-nav{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad-sm);padding:3px;box-shadow:var(--shadow)}
+.week-label{font-weight:600;font-size:13px;color:var(--ink);min-width:210px;text-align:center;padding:0 4px;letter-spacing:-.1px}
+
+.ag-horario-block{background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .2s}
+.ag-horario-block:hover{box-shadow:0 4px 20px rgba(0,0,0,.09)}
+.ag-horario-header{display:flex;align-items:stretch;background:var(--surface2);border-bottom:1px solid var(--brd)}
+.ag-hora-label{font-weight:700;color:var(--teal);font-size:14px;padding:10px 16px;min-width:76px;border-right:1px solid var(--brd);display:flex;align-items:center;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.ag-dia-cols{display:grid;grid-template-columns:repeat(5,1fr);flex:1}
+.ag-dia-header{text-align:center;padding:8px 4px;font-size:11px;font-weight:600;color:var(--ink3);border-right:1px solid var(--brd);letter-spacing:.04em;text-transform:uppercase}
+.ag-dia-header:last-child{border-right:none}
+.ag-dia-header.hoje{color:var(--teal);background:var(--teal-lt)}
+.ag-dia-header span{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:2px;text-transform:none;letter-spacing:-.2px}
+.ag-dia-header.hoje span{color:var(--teal)}
+
+.ag-linhas{display:flex;border-top:1px solid var(--brd)}
+.ag-hora-pad{min-width:76px;border-right:1px solid var(--brd);background:var(--surface2)}
+.ag-dia-linhas-grid{display:grid;grid-template-columns:repeat(5,1fr);flex:1}
+.ag-dia-col{border-right:1px solid var(--brd);padding:5px 6px;display:flex;flex-direction:column;gap:4px}
+.ag-dia-col:last-child{border-right:none}
+.ag-dia-col.hoje-col{background:#fdf5ef}
+
+.ag-linha{display:flex;align-items:center;gap:4px;border:1.5px solid var(--brd);border-radius:var(--rad-xs);padding:4px 6px;background:var(--surface);transition:all .15s;min-height:34px}
+.ag-linha:hover{border-color:var(--teal-md);box-shadow:0 1px 4px var(--teal-glow)}
+.ag-linha.pres-sim{border-color:#2ecc71;background:#f0fef4}
+.ag-linha.pres-nao{border-color:#e67e73;background:#fff5f5}
+.ag-linha.vazia{border-style:dashed;border-color:#d0ddd8;background:var(--surface2)}
+.ag-nome-input{flex:1;border:none;background:transparent;font-size:12px;font-family:'Barlow',sans-serif;color:var(--ink);outline:none;min-width:0;padding:0 2px;font-weight:400}
+.ag-nome-input::placeholder{color:var(--ink4);font-size:11px}
+.ag-btn-pres{width:22px;height:22px;border-radius:50%;border:none;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;background:transparent;font-weight:700}
+.ag-btn-ok{color:#27ae60}
+.ag-btn-ok:hover,.ag-btn-ok.ativo{background:#d4f0de;color:#1a8a47}
+.ag-btn-falta{color:#e74c3c}
+.ag-btn-falta:hover,.ag-btn-falta.ativo{background:#fddbd8;color:#c0392b}
+
+.ag-btn-add-slot{width:100%;border:1.5px dashed #b5cec9;border-radius:var(--rad-xs);background:transparent;color:var(--ink4);font-size:11px;padding:5px 0;cursor:pointer;transition:all .15s;font-family:'Barlow',sans-serif;margin-top:2px;font-weight:500}
+.ag-btn-add-slot:hover{border-color:var(--teal-md);color:var(--teal);background:var(--teal-lt)}
+
+.ag-totais-dia{padding:7px 5px 5px;border-top:1px solid var(--brd);font-size:10px;color:var(--ink3);text-align:center;font-weight:500}
+.ag-totais-dia strong{color:var(--teal);font-weight:700}
+
+.ag-resumo-semana{background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad);padding:20px 24px;margin-top:8px;box-shadow:var(--shadow)}
+.ag-resumo-semana .titulo{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:14px}
+.ag-resumo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.ag-resumo-item{text-align:center;padding:14px 10px;background:var(--surface2);border:1px solid var(--brd);border-radius:var(--rad-sm)}
+.ag-resumo-item .rv{font-size:26px;font-weight:700;color:var(--teal);letter-spacing:-.5px}
+.ag-resumo-item .rl{font-size:11px;color:var(--ink3);margin-top:3px;font-weight:500}
+.ag-resumo-mes{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ag-resumo-mes-item{flex:1;min-width:100px;background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad-sm);padding:10px 14px;text-align:center}
+.ag-resumo-mes-item .mv{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.3px}
+.ag-resumo-mes-item .ml{font-size:11px;color:var(--ink4);font-weight:500}
+
+/* ── PATIENTS LIST ── */
+.search-bar{display:flex;gap:10px;margin-bottom:18px}
+.search-bar input{flex:1;padding:10px 14px;border:1.5px solid var(--brd);border-radius:var(--rad-sm);font-size:13px;font-family:'Outfit',sans-serif;color:var(--ink);background:var(--surface);box-shadow:var(--shadow)}
+.search-bar input:focus{outline:none;border-color:var(--teal-md);box-shadow:0 0 0 3px var(--teal-glow)}
+.search-bar select{padding:10px 12px;border:1.5px solid var(--brd);border-radius:var(--rad-sm);font-size:13px;font-family:'Outfit',sans-serif;color:var(--ink);background:var(--surface);box-shadow:var(--shadow)}
+.patient-list{display:flex;flex-direction:column;gap:10px}
+.patient-row{background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad);padding:16px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .18s;box-shadow:var(--shadow)}
+.patient-row:hover{border-color:var(--teal-md);box-shadow:0 4px 16px rgba(10,124,110,.1);transform:translateY(-1px)}
+.patient-row.alert-row{border-left:3px solid var(--amber)}
+.avatar{width:40px;height:40px;border-radius:12px;background:var(--teal-lt);color:var(--teal);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:-.5px}
+.p-info{flex:1}
+.p-info .pname{font-weight:600;font-size:14px;color:var(--ink);letter-spacing:-.1px}
+.p-info .psub{font-size:12px;color:var(--ink3);margin-top:3px}
+.p-meta{text-align:right}
+.p-meta .sessions-left{font-size:13px;font-weight:700}
+.p-meta .sessions-left.ok{color:var(--teal)}
+.p-meta .sessions-left.low{color:var(--amber)}
+.p-meta .sessions-left.last{color:var(--red)}
+.p-meta small{font-size:11px;color:var(--ink4)}
+
+/* ── ALERTS ── */
+.alert-item{background:var(--amber-lt);border:1px solid #e5c87a;border-radius:var(--rad-sm);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;transition:all .15s;cursor:pointer}
+.alert-item:hover{box-shadow:var(--shadow)}
+.alert-item.danger{background:var(--red-lt);border-color:#f0b8b0}
+.alert-icon{font-size:20px;flex-shrink:0}
+.alert-text .atitle{font-weight:600;font-size:13px;color:var(--ink)}
+.alert-text .asub{font-size:12px;color:var(--ink3);margin-top:3px}
+
+/* ── REPORTS ── */
+.report-table{width:100%;border-collapse:collapse;font-size:13px}
+.report-table th{background:var(--surface2);padding:11px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid var(--brd)}
+.report-table td{padding:11px 14px;border-bottom:1px solid var(--brd);color:var(--ink);font-weight:400}
+.report-table tr:last-child td{border-bottom:none}
+.report-table tr:hover td{background:var(--surface2)}
+
+/* ── SESSION PROGRESS ── */
+.session-bar{height:6px;background:var(--brd);border-radius:4px;overflow:hidden;margin-top:7px}
+.session-bar-fill{height:100%;background:var(--teal-md);border-radius:4px;transition:width .4s ease}
+.session-bar-fill.low{background:#e5a000}
+.session-bar-fill.last{background:var(--red)}
+
+/* ── UTIL ── */
+.flex{display:flex}.items-center{align-items:center}.gap-10{gap:10px}.gap-8{gap:8px}
+.mt-16{margin-top:16px}.mt-12{margin-top:12px}.mt-8{margin-top:8px}.mt-20{margin-top:20px}
+.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}.mb-8{margin-bottom:8px}
+.justify-between{justify-content:space-between}.flex-1{flex:1}
+.text-right{text-align:right}.font-500{font-weight:500}
+.text-sm{font-size:12px}.text-muted{color:var(--ink3)}.text-danger{color:var(--red)}
+.divider{height:1px;background:var(--brd);margin:18px 0}
+.section-title{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:14px}
+.empty-state{text-align:center;padding:48px 20px;color:var(--ink4)}
+.empty-state p{margin-top:8px;font-size:13px;color:var(--ink3)}
+
+@media(max-width:900px){
+  #sidebar{width:200px}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid.col3{grid-template-columns:1fr 1fr}
+  .page{padding:20px}
+}
+@media(max-width:680px){
+  #sidebar{position:fixed;left:-240px;z-index:500;transition:left .2s;width:240px}
+  #sidebar.open{left:0}
+  #main{max-height:unset}
+  .page{padding:16px}
+}
+
+/* ══════════════ PRESCRIÇÃO ══════════════ */
+.presc-wrap{display:grid;grid-template-columns:260px 1fr;gap:0;height:620px;border:1px solid var(--brd);border-radius:var(--rad-sm);overflow:hidden}
+
+/* painel esquerdo — banco */
+.presc-left{display:flex;flex-direction:column;border-right:1px solid var(--brd);background:var(--surface2);overflow:hidden}
+.presc-left-head{padding:10px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.presc-left-head input{width:100%;padding:7px 10px;border:1.5px solid var(--brd);border-radius:var(--rad-sm);font-size:12px;font-family:'Barlow',sans-serif;background:var(--surface)}
+.presc-left-head input:focus{outline:none;border-color:var(--teal-md)}
+.presc-banco{flex:1;overflow-y:auto}
+.presc-grp-head{padding:7px 12px;font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;background:var(--bg);border-bottom:1px solid var(--brd);cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;position:sticky;top:0;z-index:1}
+.presc-grp-head:hover{background:var(--teal-lt);color:var(--teal-md)}
+.presc-grp-body{display:block}
+.presc-grp-body.collapsed{display:none}
+.presc-ex-btn{width:100%;text-align:left;padding:7px 14px 7px 18px;font-size:12px;font-family:'Barlow',sans-serif;color:var(--ink2);background:transparent;border:none;border-bottom:1px solid var(--brd);cursor:pointer;transition:all .12s;display:flex;align-items:center;gap:6px}
+.presc-ex-btn:hover{background:var(--teal-lt);color:var(--teal);padding-left:22px}
+.presc-ex-btn::before{content:'＋';font-size:11px;font-weight:700;color:var(--teal-md);opacity:0;transition:opacity .12s;width:12px;flex-shrink:0}
+.presc-ex-btn:hover::before{opacity:1}
+
+/* painel direito — sessão */
+.presc-right{display:flex;flex-direction:column;overflow:hidden}
+.presc-right-head{padding:12px 16px;border-bottom:1px solid var(--brd);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--surface)}
+.presc-right-head-title{font-size:14px;font-weight:700;color:var(--ink)}
+.presc-right-head-sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.presc-right-body{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.presc-empty{text-align:center;padding:40px 20px;color:var(--ink4);font-size:12px;border:2px dashed var(--brd);border-radius:var(--rad-sm);margin:8px 0}
+
+/* card de exercício selecionado */
+.presc-card{background:var(--surface);border:1.5px solid var(--brd);border-radius:var(--rad-sm);padding:10px 12px;cursor:grab;transition:border-color .15s,box-shadow .15s;user-select:none}
+.presc-card:active{cursor:grabbing}
+.presc-card.drag-over{border-color:var(--teal-md);box-shadow:0 0 0 3px var(--teal-glow)}
+.presc-card.dragging{opacity:.4}
+.presc-card-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.presc-drag-handle{color:var(--ink4);font-size:16px;cursor:grab;flex-shrink:0;line-height:1}
+.presc-card-name{font-size:13px;font-weight:600;color:var(--ink);flex:1}
+.presc-card-cat{font-size:10px;color:var(--ink4);font-weight:400}
+.presc-card-del{width:22px;height:22px;border-radius:50%;border:none;background:var(--red-lt);color:var(--red);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s}
+.presc-card-del:hover{background:var(--red);color:#fff}
+.presc-card-params{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.presc-pfield{display:flex;flex-direction:column;gap:3px}
+.presc-pfield label{font-size:9px;font-weight:700;color:var(--ink4);text-transform:uppercase;letter-spacing:.07em}
+.presc-pfield input{width:58px;padding:5px 7px;border:1.5px solid var(--brd);border-radius:var(--rad-xs);font-size:13px;font-family:'Barlow',sans-serif;font-weight:600;text-align:center;background:var(--surface2)}
+.presc-pfield input:focus{outline:none;border-color:var(--teal-md);background:#fff}
+.presc-toggle{display:flex;border:1.5px solid var(--brd);border-radius:var(--rad-xs);overflow:hidden;flex-shrink:0;align-self:flex-end;margin-bottom:1px}
+.presc-toggle-btn{padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;font-family:'Barlow',sans-serif;color:var(--ink3);transition:all .12s}
+.presc-toggle-btn.on{background:var(--teal);color:#fff}
+.presc-card-obs{flex:1;min-width:140px;padding:5px 8px;border:1.5px solid var(--brd);border-radius:var(--rad-xs);font-size:11px;font-family:'Barlow',sans-serif;color:var(--ink);background:var(--surface2);resize:none;height:32px;align-self:flex-end}
+.presc-card-obs:focus{outline:none;border-color:var(--teal-md);background:#fff}
+
+/* footer da sessão */
+.presc-right-foot{padding:10px 12px;border-top:1px solid var(--brd);background:var(--surface2);flex-shrink:0}
+.presc-foot-obs{width:100%;padding:6px 10px;border:1.5px solid var(--brd);border-radius:var(--rad-sm);font-size:12px;font-family:'Barlow',sans-serif;resize:none;height:44px;margin-bottom:10px}
+.presc-foot-obs:focus{outline:none;border-color:var(--teal-md)}
+.presc-foot-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.presc-fisio-sel{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.presc-fisio-chip{padding:5px 10px;border:1.5px solid var(--brd);border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;transition:all .12s;background:var(--surface);color:var(--ink2)}
+.presc-fisio-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.presc-sign-wrap{margin-top:10px}
+.presc-sign-label{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;display:flex;justify-content:space-between}
+canvas.sig-cv{display:block;width:100%;height:70px;border:1.5px solid var(--brd);border-radius:var(--rad-sm);background:#fff;cursor:crosshair}
+
+/* histórico */
+.presc-hist-wrap{margin-top:14px}
+.presc-hist-card{background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad-sm);margin-bottom:8px;overflow:hidden}
+.presc-hist-hd{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;background:var(--surface2);border-bottom:1px solid var(--brd)}
+.presc-hist-hd:hover{background:var(--teal-lt)}
+.presc-hist-hd-left{display:flex;align-items:center;gap:10px}
+.presc-hist-hd .num{font-size:12px;font-weight:700;color:var(--teal)}
+.presc-hist-hd .dt{font-size:12px;color:var(--ink3)}
+.presc-hist-hd .cnt{font-size:11px;color:var(--ink4)}
+.presc-hist-bd{padding:10px 12px;display:none}
+.presc-hist-ex-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--brd);font-size:12px}
+.presc-hist-ex-row:last-child{border-bottom:none}
+.presc-hist-ex-row .hn{font-weight:600;color:var(--ink);flex:1}
+.presc-hist-ex-row .hp{color:var(--ink3);font-size:11px;background:var(--surface2);padding:2px 8px;border-radius:10px}
+.presc-sign-img{border:1px solid var(--brd);border-radius:var(--rad-xs);max-width:180px;background:#fff;margin-top:6px}
+
+/* gestão fisios */
+.fisio-mgmt{margin-top:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad-sm)}
+.fisio-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--brd)}
+.fisio-row:last-child{border-bottom:none}
+.fisio-av{width:32px;height:32px;border-radius:8px;background:var(--teal);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+@media(max-width:780px){
+  .presc-wrap{grid-template-columns:1fr;height:auto}
+  .presc-left{max-height:280px}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <div style="margin-bottom:6px">
+      <div style="display:flex;align-items:baseline;gap:0;line-height:1">
+        <span style="font-family:&#39;Barlow Condensed&#39;,sans-serif;font-weight:800;font-size:22px;color:#888;letter-spacing:-.5px">PRO</span><span style="font-family:&#39;Barlow Condensed&#39;,sans-serif;font-weight:800;font-size:22px;color:#e86012;letter-spacing:-.5px">PHYSIO</span>
+      </div>
+      <div style="font-family:&#39;Barlow Condensed&#39;,sans-serif;font-size:10px;font-weight:600;letter-spacing:.25em;color:#5a5048;text-transform:uppercase;margin-top:2px">Fisioterapia Esportiva</div>
+    </div>
+    <div style="font-size:10px;color:#3a3028;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding-top:10px;border-top:1px solid var(--slate3)">Sistema de Gestão</div>
+  </div>
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" id="nav-dashboard" onclick="goTo(&#39;dashboard&#39;)">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" id="nav-agenda" onclick="goTo(&#39;agenda&#39;)">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      Agenda
+    </div>
+    <div class="nav-item" id="nav-alertas" onclick="goTo(&#39;alertas&#39;)">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      Alertas
+      <span class="alert-badge" id="alert-count">1</span>
+    </div>
+    <div class="nav-section">Cadastros</div>
+    <div class="nav-item" id="nav-pacientes" onclick="goTo(&#39;pacientes&#39;)">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      Pacientes
+    </div>
+    <div class="nav-item" id="nav-fisios" onclick="goTo(&#39;fisios&#39;)">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+      Fisioterapeutas
+    </div>
+    <div class="nav-section">Financeiro</div>
+    <div class="nav-item" id="nav-relatorios" onclick="tentarRelatorios()">
+      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      Relatórios
+      <svg id="rel-lock-icon" class="lock-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-date" id="sb-date">27/5/2026</div>
+    <div class="sb-pwd-link" onclick="abrirDefinirSenha()">
+      <svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      Alterar senha admin
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2>Dashboard</h2>
+      <p id="dash-date">Qua, 27 de Maio de 2026</p>
+    </div>
+  </div>
+  <div class="stats-grid" id="dash-stats">
+    <div class="stat-card"><div class="label">Pacientes</div><div class="value">1</div><div class="sub">cadastrados</div></div>
+    <div class="stat-card"><div class="label">Hoje</div><div class="value">0</div><div class="sub">0 confirmados</div></div>
+    <div class="stat-card green"><div class="label">Receita semana</div><div class="value">R$ 0,00</div></div>
+    <div class="stat-card green"><div class="label">Receita mês</div><div class="value">R$ 0,00</div></div>
+    <div class="stat-card danger"><div class="label">Alertas</div><div class="value">1</div><div class="sub">sessões encerrando</div></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card">
+      <div class="section-title">Atendimentos hoje</div>
+      <div id="dash-hoje"><div class="empty-state" style="padding:16px">Sem atendimentos hoje</div></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Alertas recentes</div>
+      <div id="dash-alertas"><div class="alert-item danger" style="margin-bottom:6px;cursor:pointer" onclick="abrirPaciente(&#39;mpo4qe2zr068&#39;)">
+      <span>🚫</span>
+      <div class="alert-text"><div class="atitle" style="font-size:12px">Teste da silva</div><div class="asub">Pacote esgotado</div></div>
+    </div></div>
+    </div>
+  </div>
+  <div class="card mt-16">
+    <div class="section-title">Resumo semanal — atendimentos e receita</div>
+    <div id="dash-financeiro"><table class="report-table"><thead><tr><th>Dia</th><th>Agendados</th><th>Confirmados</th><th>Receita</th></tr></thead><tbody><tr><td>Seg 25/5</td><td>0</td><td>0</td><td style="color:var(--teal);font-weight:600">—</td></tr><tr><td>Ter 26/5</td><td>0</td><td>0</td><td style="color:var(--teal);font-weight:600">—</td></tr><tr><td>Qua 27/5</td><td>0</td><td>0</td><td style="color:var(--teal);font-weight:600">—</td></tr><tr><td>Qui 28/5</td><td>0</td><td>0</td><td style="color:var(--teal);font-weight:600">—</td></tr><tr><td>Sex 29/5</td><td>0</td><td>0</td><td style="color:var(--teal);font-weight:600">—</td></tr></tbody></table></div>
+  </div>
+</div>
+
+<!-- AGENDA -->
+<div id="page-agenda" class="page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2>Agenda</h2>
+      <p>Segunda a sexta — ✔ presença confirmada &nbsp;·&nbsp; ✖ falta</p>
+    </div>
+  </div>
+  <div class="agenda-nav">
+    <div class="week-nav">
+      <div class="btn-icon" onclick="semanaAnterior()">‹</div>
+      <div class="week-label" id="week-label"></div>
+      <div class="btn-icon" onclick="semanaProxima()">›</div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="semanaHoje()">Hoje</button>
+  </div>
+  <div id="agenda-blocos"></div>
+  <div id="agenda-resumo"></div>
+</div>
+
+<!-- ALERTAS -->
+<div id="page-alertas" class="page">
+  <div class="page-header">
+    <div class="page-header-left"><h2>Alertas</h2><p>Pacientes com sessões encerrando</p></div>
+  </div>
+  <div id="alertas-list"></div>
+</div>
+
+<!-- PACIENTES -->
+<div id="page-pacientes" class="page">
+  <div class="page-header">
+    <div class="page-header-left"><h2>Pacientes</h2><p>Fichas de anamnese e pacotes de sessões</p></div>
+    <button class="btn btn-primary" onclick="abrirNovoPaciente()">+ Novo Paciente</button>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="busca-paciente" placeholder="Buscar por nome, CPF ou diagnóstico..." oninput="filtrarPacientes()">
+    <select id="filtro-sessoes" onchange="filtrarPacientes()">
+      <option value="">Todos os pacientes</option>
+      <option value="alerta">Com alerta</option>
+      <option value="ok">Sessões OK</option>
+    </select>
+  </div>
+  <div class="patient-list" id="patient-list"></div>
+</div>
+
+<!-- RELATORIOS -->
+<div id="page-relatorios" class="page">
+  <div id="rel-bloqueado">
+    <div style="max-width:400px;margin:60px auto 0">
+      <div class="card" style="text-align:center;padding:40px 36px">
+        <div style="width:60px;height:60px;border-radius:16px;background:var(--teal-lt);display:flex;align-items:center;justify-content:center;margin:0 auto 22px">
+          <svg viewBox="0 0 24 24" style="width:28px;height:28px;stroke:var(--teal);fill:none;stroke-width:1.8"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <h3 style="font-size:20px;font-weight:600;margin-bottom:8px;letter-spacing:-.3px">Área Restrita</h3>
+        <p style="color:var(--ink3);font-size:13px;margin-bottom:26px;line-height:1.6">Os relatórios financeiros são exclusivos ao administrador. Digite a senha para continuar.</p>
+        <div class="form-group" style="text-align:left;margin-bottom:16px">
+          <label>Senha</label>
+          <input type="password" id="input-senha" placeholder="••••••••" onkeydown="if(event.key===&#39;Enter&#39;)verificarSenha()" style="text-align:center;letter-spacing:.3em;font-size:16px">
+        </div>
+        <div id="senha-erro" style="color:var(--red);font-size:12px;margin-bottom:14px;display:none;font-weight:500">Senha incorreta. Tente novamente.</div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" onclick="verificarSenha()">Entrar</button>
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--brd)">
+          <p style="font-size:12px;color:var(--ink4)">Primeira vez? <span style="color:var(--teal);cursor:pointer;font-weight:600" onclick="abrirDefinirSenha()">Definir senha administrativa</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="rel-conteudo" style="display:none">
+    <div class="page-header">
+      <div class="page-header-left"><h2>Relatórios Financeiros</h2><p>Visão detalhada de pagamentos e atendimentos</p></div>
+      <button class="btn btn-secondary btn-sm" onclick="sairRelatorios()">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Sair
+      </button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(&#39;rel-semanal&#39;)">Semanal</div>
+      <div class="tab" onclick="switchTab(&#39;rel-mensal&#39;)">Mensal</div>
+      <div class="tab" onclick="switchTab(&#39;rel-pacientes&#39;)">Por Paciente</div>
+    </div>
+    <div class="tab-content active" id="rel-semanal">
+      <div class="stats-grid" id="rel-sem-stats"></div>
+      <div class="card"><div id="rel-sem-table"></div></div>
+    </div>
+    <div class="tab-content" id="rel-mensal">
+      <div class="stats-grid" id="rel-mes-stats"></div>
+      <div class="card"><div id="rel-mes-table"></div></div>
+    </div>
+    <div class="tab-content" id="rel-pacientes">
+      <div class="card"><div id="rel-pac-table"></div></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- LOADING OVERLAY -->
+<div id="fc-loading" style="position: fixed; inset: 0px; background: rgba(15, 30, 27, 0.82); backdrop-filter: blur(4px); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px;">
+  <div style="width:48px;height:48px;border:3px solid rgba(255,255,255,.15);border-top-color:#e86012;border-radius:50%;animation:spin .7s linear infinite"></div>
+  <div id="fc-loading-msg" style="color:#fff;font-family:Barlow,sans-serif;font-size:14px;font-weight:500;opacity:.85">Conectando ao banco de dados...</div>
+  <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</div>
+
+<!-- FISIOTERAPEUTAS -->
+<div id="page-fisios" class="page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2>Fisioterapeutas</h2>
+      <p>Cadastre os profissionais que utilizam o sistema</p>
+    </div>
+    <button class="btn btn-primary" onclick="abrirModalFisio()">+ Novo Fisioterapeuta</button>
+  </div>
+  <div id="page-fisios-lista"></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL PACIENTE -->
+<div class="modal-overlay" id="modal-paciente">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-header">
+      <h3 id="modal-pac-title">Novo Paciente</h3>
+      <button class="btn btn-secondary btn-sm" onclick="fecharModal(&#39;modal-paciente&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <div class="tab active" onclick="switchModalTab(&#39;mtab-anamnese&#39;)">Anamnese</div>
+        <div class="tab" onclick="switchModalTab(&#39;mtab-pacote&#39;)">Pacote</div>
+        <div class="tab" onclick="switchModalTab(&#39;mtab-historico&#39;)">Histórico</div>
+        <div class="tab" onclick="switchModalTab(&#39;mtab-prescricao&#39;)">📋 Prescrição</div>
+      </div>
+      <div class="tab-content active" id="mtab-anamnese">
+        <div class="form-grid">
+          <div class="form-group full"><label>Nome Completo *</label><input type="text" id="p-nome" placeholder="Nome completo do paciente"></div>
+          <div class="form-group"><label>Apelido na Agenda</label><input type="text" id="p-apelido" placeholder="Ex: Felipe, Dra. Ana..."></div>
+          <div class="form-group"><label>CPF *</label><input type="text" id="p-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)"></div>
+          <div class="form-group"><label>Telefone</label><input type="text" id="p-tel" placeholder="(11) 99999-9999" oninput="maskTel(this)"></div>
+          <div class="form-group full"><label>E-mail</label><input type="email" id="p-email" placeholder="email@exemplo.com"></div>
+          <div class="form-group"><label>CEP</label><input type="text" id="p-cep" placeholder="00000-000" onblur="buscarCEP()" oninput="maskCEP(this)"></div>
+          <div class="form-group"><label>Bairro</label><input type="text" id="p-bairro" placeholder="Bairro"></div>
+          <div class="form-group"><label>Cidade</label><input type="text" id="p-cidade" placeholder="Cidade"></div>
+          <div class="form-group"><label>Estado</label><input type="text" id="p-estado" placeholder="SP"></div>
+          <div class="form-group full"><label>Endereço (Rua, número)</label><input type="text" id="p-rua" placeholder="Rua e número"></div>
+          <div class="form-group full"><label>Diagnóstico</label><input type="text" id="p-diagnostico" placeholder="Ex: Lombalgia, tendinite, etc."></div>
+          <div class="form-group full"><label>Médico Responsável</label><input type="text" id="p-medico" placeholder="Nome do médico que encaminhou"></div>
+          <div class="form-group full"><label>Observações</label><textarea id="p-obs" placeholder="Observações clínicas, contraindicações, histórico..."></textarea></div>
+        </div>
+      </div>
+      <div class="tab-content" id="mtab-pacote">
+        <div class="section-title">Pacote de Sessões</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Tipo de Pacote</label>
+            <select id="p-pacote" onchange="calcValorPacote()">
+              <option value="">Selecionar...</option>
+              <option value="1">1 Sessão</option>
+              <option value="5">5 Sessões</option>
+              <option value="10">10 Sessões</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Valor Total Pago (R$)</label><input type="number" id="p-valor" placeholder="0,00" step="0.01"></div>
+          <div class="form-group"><label>Data de Início</label><input type="date" id="p-datainicio"></div>
+          <div class="form-group"><label>Forma de Pagamento</label>
+            <select id="p-pagamento">
+              <option value="dinheiro">Dinheiro</option>
+              <option value="pix">PIX</option>
+              <option value="cartao_debito">Cartão Débito</option>
+              <option value="cartao_credito">Cartão Crédito</option>
+              <option value="convenio">Convênio</option>
+            </select>
+          </div>
+        </div>
+        <div id="pac-preview" style="margin-top:16px"></div>
+      </div>
+      <div class="tab-content" id="mtab-historico">
+        <div id="historico-sessions"></div>
+      </div>
+      <div class="tab-content" id="mtab-prescricao">
+        <div id="prescricao-content"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharModal(&#39;modal-paciente&#39;)">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPaciente()">Salvar Paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DEFINIR SENHA -->
+<div class="modal-overlay" id="modal-senha-config">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3 id="modal-senha-title">Definir Senha Administrativa</h3>
+      <button class="btn btn-secondary btn-sm" onclick="fecharModal(&#39;modal-senha-config&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--ink3);font-size:13px;margin-bottom:22px;line-height:1.6">Esta senha protegerá a seção de Relatórios Financeiros. Escolha algo seguro e memorável.</p>
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="form-group" id="senha-atual-group" style="display:none"><label>Senha Atual</label><input type="password" id="senha-atual" placeholder="Senha atual"></div>
+        <div class="form-group"><label>Nova Senha</label><input type="password" id="nova-senha" placeholder="Mínimo 4 caracteres"></div>
+        <div class="form-group"><label>Confirmar Nova Senha</label><input type="password" id="confirma-senha" placeholder="Repita a senha"></div>
+      </div>
+      <div id="senha-config-erro" style="color:var(--red);font-size:12px;margin-top:12px;display:none;font-weight:500"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharModal(&#39;modal-senha-config&#39;)">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarSenha()">Salvar Senha</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// ==================== FIREBASE ====================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, collection, onSnapshot, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCkMqhJotBCybWpfEM5FYl4ZkJW_TCushI",
+  authDomain: "fisioclinic-440d0.firebaseapp.com",
+  projectId: "fisioclinic-440d0",
+  storageBucket: "fisioclinic-440d0.firebasestorage.app",
+  messagingSenderId: "903421019635",
+  appId: "1:903421019635:web:401e6a53a32bc2a27fbe86"
+};
+
+const fireApp = initializeApp(firebaseConfig);
+const db = getFirestore(fireApp);
+window._db = db;
+window._fbImports = { doc, collection, onSnapshot, setDoc, deleteDoc, getDoc };
+window._fbSet = async (col,id,data) => { await setDoc(doc(db,col,id),data); };
+
+// ==================== DATA ====================
+const HORARIOS = ['07:00','08:30','10:00','11:30','14:30','16:00','17:30','19:00'];
+const MAX_POR_HORARIO = 5;
+const VALORES_PACOTE = {1:160, 5:800, 10:1600};
+
+let pacientes = [];
+let agenda = [];
+let pagamentos = [];
+let agendaManual = {};
+let currentPacienteId = null;
+let semanaOffset = 0;
+let dbReady = false;
+
+// ── Loading overlay ──
+function showLoading(msg){
+  document.getElementById('fc-loading').style.display='flex';
+  document.getElementById('fc-loading-msg').textContent=msg||'Carregando...';
+}
+function hideLoading(){ document.getElementById('fc-loading').style.display='none'; }
+
+// ── Firebase save helpers ──
+async function fbSet(colName, id, data){
+  try{ await setDoc(doc(db, colName, id), data); } catch(e){ console.error('fbSet',e); }
+}
+async function fbDel(colName, id){
+  try{ await deleteDoc(doc(db, colName, id)); } catch(e){ console.error('fbDel',e); }
+}
+
+// Save agendaManual as single doc (it's a nested object)
+async function saveManual(){
+  await fbSet('config','agendaManual', agendaManual);
+}
+
+// Legacy save — now writes to Firebase
+async function save(){
+  // pacientes and pagamentos are saved individually per record
+  // agenda too — but most writes go through specific functions
+}
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+// ==================== DATE HELPERS ====================
+function getMonday(offset){
+  const d = new Date();
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day===0?-6:1);
+  const mon = new Date(d.setDate(diff + offset*7));
+  mon.setHours(0,0,0,0);
+  return mon;
+}
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function fmt(d){ return d.toISOString().slice(0,10); }
+function fmtBR(d){ const s=typeof d==='string'?d:fmt(d); return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4); }
+function fmtMoney(v){ return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+const DIAS_SEMANA_FULL = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function getWeekDays(){
+  const mon = getMonday(semanaOffset);
+  return [0,1,2,3,4].map(i=>addDays(mon,i));
+}
+
+// ==================== REALTIME LISTENERS ====================
+function initListeners(){
+  // Pacientes
+  onSnapshot(collection(db,'pacientes'), snap=>{
+    pacientes=snap.docs.map(d=>d.data());
+    if(dbReady){ renderPacientes(); atualizarAlertCount(); renderDashboard(); }
+  });
+  // Pagamentos
+  onSnapshot(collection(db,'pagamentos'), snap=>{
+    pagamentos=snap.docs.map(d=>d.data());
+    if(dbReady) renderDashboard();
+  });
+  // Agenda (linked patients)
+  onSnapshot(collection(db,'agenda'), snap=>{
+    agenda=snap.docs.map(d=>d.data());
+    if(dbReady) renderDashboard();
+  });
+  // AgendaManual (freetext slots)
+  onSnapshot(doc(db,'config','agendaManual'), snap=>{
+    if(snap.exists()) agendaManual=snap.data();
+    else agendaManual={};
+    if(dbReady){
+      const pag=document.getElementById('page-agenda');
+      if(pag && pag.classList.contains('active')) renderAgenda();
+      renderDashboard();
+    }
+  });
+  // Senha hash
+  onSnapshot(doc(db,'config','senhaAdmin'), snap=>{
+    if(snap.exists() && snap.data().hash){
+      localStorage.setItem('fc_senha_hash', snap.data().hash);
+    }
+  });
+
+  // Prescricoes listener
+  onSnapshot(collection(db,'prescricoes'), snap=>{
+    prescricoes={};
+    snap.docs.forEach(d=>{
+      const p=d.data();
+      if(!prescricoes[p.pacienteId]) prescricoes[p.pacienteId]=[];
+      prescricoes[p.pacienteId].push(p);
+    });
+    Object.keys(prescricoes).forEach(k=>prescricoes[k].sort((a,b)=>b.data.localeCompare(a.data)));
+  });
+  // Fisioterapeutas listener
+  onSnapshot(collection(db,'fisioterapeutas'), snap=>{
+    fisioterapeutas=snap.docs.map(d=>d.data());
+    localStorage.setItem('fc_fisios',JSON.stringify(fisioterapeutas));
+    if(dbReady&&document.getElementById('page-fisios')&&document.getElementById('page-fisios').classList.contains('active')) renderPageFisios();
+    // refresh chips if prescricao tab is open
+    const chips=document.getElementById('presc-fisio-chips');
+    if(chips) chips.innerHTML=renderChipsFisio();
+  });
+  setTimeout(()=>{
+    dbReady=true;
+    hideLoading();
+    renderDashboard();
+    atualizarAlertCount();
+  }, 1200);
+}
+
+// ==================== NAVIGATION ====================
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const navEl=document.getElementById('nav-'+page)||document.querySelector(`[onclick="goTo('${page}')"]`);
+  if(navEl) navEl.classList.add('active');
+  if(page==='agenda') renderAgenda();
+  if(page==='pacientes') renderPacientes();
+  if(page==='alertas') renderAlertas();
+  if(page==='dashboard') renderDashboard();
+}
+window.goTo=goTo;
+
+function switchTab(id){
+  const target=document.getElementById(id);
+  if(!target) return;
+  const parent=target.closest('.page, .modal');
+  parent.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  parent.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  target.classList.add('active');
+  const idx=Array.from(parent.querySelectorAll('.tab-content')).indexOf(target);
+  const tabEl=parent.querySelectorAll('.tab')[idx];
+  if(tabEl) tabEl.classList.add('active');
+  if(id==='rel-semanal'||id==='rel-mensal'||id==='rel-pacientes') renderRelatorios();
+}
+window.switchTab=switchTab;
+
+function switchModalTab(id){
+  const modal=document.getElementById('modal-paciente');
+  modal.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  modal.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx=Array.from(modal.querySelectorAll('.tab-content')).indexOf(document.getElementById(id));
+  const tabEl=modal.querySelectorAll('.tab')[idx];
+  if(tabEl) tabEl.classList.add('active');
+  if(id==='mtab-historico') renderHistorico();
+  if(id==='mtab-prescricao') renderPrescricao();
+}
+window.switchModalTab=switchModalTab;
+
+// ==================== MASKS ====================
+function maskCPF(el){
+  let v=el.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>9) v=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9);
+  else if(v.length>6) v=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6);
+  else if(v.length>3) v=v.slice(0,3)+'.'+v.slice(3);
+  el.value=v;
+}
+function maskTel(el){
+  let v=el.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>6) v='('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);
+  else if(v.length>2) v='('+v.slice(0,2)+') '+v.slice(2);
+  el.value=v;
+}
+function maskCEP(el){
+  let v=el.value.replace(/\D/g,'').slice(0,8);
+  if(v.length>5) v=v.slice(0,5)+'-'+v.slice(5);
+  el.value=v;
+}
+async function buscarCEP(){
+  const cep=document.getElementById('p-cep').value.replace(/\D/g,'');
+  if(cep.length!==8) return;
+  try{
+    const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const d=await r.json();
+    if(!d.erro){
+      document.getElementById('p-rua').value=d.logradouro||'';
+      document.getElementById('p-bairro').value=d.bairro||'';
+      document.getElementById('p-cidade').value=d.localidade||'';
+      document.getElementById('p-estado').value=d.uf||'';
+    }
+  }catch(e){}
+}
+window.maskCPF=maskCPF; window.maskTel=maskTel; window.maskCEP=maskCEP; window.buscarCEP=buscarCEP;
+
+// ==================== PACIENTES ====================
+function abrirNovoPaciente(){
+  currentPacienteId=null;
+  document.getElementById('modal-pac-title').textContent='Novo Paciente';
+  limparFormPaciente();
+  abrirModal('modal-paciente');
+  switchModalTab('mtab-anamnese');
+}
+window.abrirNovoPaciente=abrirNovoPaciente;
+
+function abrirPaciente(id){
+  currentPacienteId=id;
+  const p=pacientes.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('modal-pac-title').textContent=p.nome;
+  preencherFormPaciente(p);
+  abrirModal('modal-paciente');
+  switchModalTab('mtab-anamnese');
+}
+window.abrirPaciente=abrirPaciente;
+
+function preencherFormPaciente(p){
+  document.getElementById('p-nome').value=p.nome||'';
+  document.getElementById('p-apelido').value=p.apelido||'';
+  document.getElementById('p-cpf').value=p.cpf||'';
+  document.getElementById('p-tel').value=p.tel||'';
+  document.getElementById('p-email').value=p.email||'';
+  document.getElementById('p-cep').value=p.cep||'';
+  document.getElementById('p-rua').value=p.rua||'';
+  document.getElementById('p-bairro').value=p.bairro||'';
+  document.getElementById('p-cidade').value=p.cidade||'';
+  document.getElementById('p-estado').value=p.estado||'';
+  document.getElementById('p-diagnostico').value=p.diagnostico||'';
+  document.getElementById('p-medico').value=p.medico||'';
+  document.getElementById('p-obs').value=p.obs||'';
+  document.getElementById('p-pacote').value=p.pacote||'';
+  document.getElementById('p-valor').value=p.valor||'';
+  document.getElementById('p-datainicio').value=p.datainicio||'';
+  document.getElementById('p-pagamento').value=p.pagamento||'dinheiro';
+  calcValorPacote();
+}
+
+function limparFormPaciente(){
+  ['p-nome','p-apelido','p-cpf','p-tel','p-email','p-cep','p-rua','p-bairro','p-cidade','p-estado','p-diagnostico','p-medico','p-obs','p-valor','p-datainicio'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('p-pacote').value='';
+  document.getElementById('p-pagamento').value='dinheiro';
+  document.getElementById('p-datainicio').value=new Date().toISOString().slice(0,10);
+  document.getElementById('pac-preview').innerHTML='';
+}
+
+function calcValorPacote(){
+  const p=document.getElementById('p-pacote').value;
+  if(p && VALORES_PACOTE[p]) document.getElementById('p-valor').value=VALORES_PACOTE[p];
+  const sess=parseInt(p)||0;
+  const val=parseFloat(document.getElementById('p-valor').value)||0;
+  if(sess>0){
+    const perSess=val/sess;
+    document.getElementById('pac-preview').innerHTML=`
+      <div class="card card-sm" style="background:var(--teal-lt);border-color:var(--teal-md)">
+        <div style="display:flex;gap:20px;flex-wrap:wrap">
+          <div><div class="text-muted text-sm">Sessões</div><div style="font-size:18px;font-weight:700;color:var(--teal)">${sess}</div></div>
+          <div><div class="text-muted text-sm">Total pago</div><div style="font-size:18px;font-weight:700;color:var(--teal)">${fmtMoney(val)}</div></div>
+          <div><div class="text-muted text-sm">Por sessão</div><div style="font-size:18px;font-weight:700;color:var(--teal)">${fmtMoney(perSess)}</div></div>
+        </div>
+      </div>`;
+  } else document.getElementById('pac-preview').innerHTML='';
+}
+window.calcValorPacote=calcValorPacote;
+
+async function salvarPaciente(){
+  const nome=document.getElementById('p-nome').value.trim();
+  const cpf=document.getElementById('p-cpf').value.trim();
+  if(!nome){ alert('Nome obrigatório'); return; }
+  if(!cpf){ alert('CPF obrigatório'); return; }
+  const dados={
+    nome, cpf,
+    apelido:document.getElementById('p-apelido').value.trim(),
+    tel:document.getElementById('p-tel').value,
+    email:document.getElementById('p-email').value,
+    cep:document.getElementById('p-cep').value,
+    rua:document.getElementById('p-rua').value,
+    bairro:document.getElementById('p-bairro').value,
+    cidade:document.getElementById('p-cidade').value,
+    estado:document.getElementById('p-estado').value,
+    diagnostico:document.getElementById('p-diagnostico').value,
+    medico:document.getElementById('p-medico').value,
+    obs:document.getElementById('p-obs').value,
+    pacote:parseInt(document.getElementById('p-pacote').value)||0,
+    valor:parseFloat(document.getElementById('p-valor').value)||0,
+    datainicio:document.getElementById('p-datainicio').value,
+    pagamento:document.getElementById('p-pagamento').value,
+  };
+  if(currentPacienteId){
+    const existing=pacientes.find(p=>p.id===currentPacienteId)||{};
+    const updated={...existing,...dados,sessoesUsadas:existing.sessoesUsadas||0};
+    if(dados.pacote!==existing.pacoteAnterior){
+      const pg={id:uid(),pacienteId:currentPacienteId,pacienteNome:nome,data:dados.datainicio||fmt(new Date()),valor:dados.valor,pacote:dados.pacote,pagamento:dados.pagamento,tipo:'pacote'};
+      await fbSet('pagamentos',pg.id,pg);
+      updated.pacoteAnterior=dados.pacote;
+    }
+    await fbSet('pacientes',currentPacienteId,updated);
+  } else {
+    const id=uid();
+    const novoPac={id,...dados,sessoesUsadas:0,pacoteAnterior:dados.pacote};
+    await fbSet('pacientes',id,novoPac);
+    if(dados.pacote>0 && dados.valor>0){
+      const pg={id:uid(),pacienteId:id,pacienteNome:nome,data:dados.datainicio||fmt(new Date()),valor:dados.valor,pacote:dados.pacote,pagamento:dados.pagamento,tipo:'pacote'};
+      await fbSet('pagamentos',pg.id,pg);
+    }
+  }
+  fecharModal('modal-paciente');
+}
+window.salvarPaciente=salvarPaciente;
+
+function renderPacientes(){
+  const busca=(document.getElementById('busca-paciente').value||'').toLowerCase();
+  const filtro=document.getElementById('filtro-sessoes').value;
+  let lista=pacientes.filter(p=>{
+    const match=p.nome.toLowerCase().includes(busca)||p.cpf.includes(busca)||(p.diagnostico||'').toLowerCase().includes(busca);
+    if(!match) return false;
+    if(filtro==='alerta') return getSessoesRestantes(p)<=1;
+    if(filtro==='ok') return getSessoesRestantes(p)>1;
+    return true;
+  });
+  const el=document.getElementById('patient-list');
+  if(!el) return;
+  if(lista.length===0){ el.innerHTML='<div class="empty-state">Nenhum paciente encontrado</div>'; return; }
+  el.innerHTML=lista.map(p=>{
+    const rest=getSessoesRestantes(p);
+    const cls=rest===0?'last':rest===1?'low':'ok';
+    const alerta=rest<=1?'alert-row':'';
+    return `<div class="patient-row ${alerta}" onclick="abrirPaciente('${p.id}')">
+      <div class="avatar">${p.nome.slice(0,2).toUpperCase()}</div>
+      <div class="p-info"><div class="pname">${p.nome}</div><div class="psub">${p.diagnostico||'Sem diagnóstico'} &bull; ${p.cpf}</div></div>
+      <div class="p-meta">
+        <div class="sessions-left ${cls}">${rest} sessão${rest!==1?'s':''} restante${rest!==1?'s':''}</div>
+        <small>${p.pacote||0} sessões no pacote</small>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.renderPacientes=renderPacientes;
+function filtrarPacientes(){ renderPacientes(); }
+window.filtrarPacientes=filtrarPacientes;
+function getSessoesRestantes(p){ return Math.max(0,(p.pacote||0)-(p.sessoesUsadas||0)); }
+
+function renderHistorico(){
+  const p=pacientes.find(x=>x.id===currentPacienteId);
+  if(!p){ document.getElementById('historico-sessions').innerHTML='<p class="text-muted">Salve o paciente primeiro.</p>'; return; }
+  const rest=getSessoesRestantes(p);
+  const total=p.pacote||0;
+  const usadas=p.sessoesUsadas||0;
+  const pct=total>0?Math.round((usadas/total)*100):0;
+  const barCls=rest===0?'last':rest===1?'low':'';
+  const sessoesPac=agenda.filter(a=>a.pacienteId===p.id && a.confirmado).sort((a,b)=>b.data.localeCompare(a.data));
+  document.getElementById('historico-sessions').innerHTML=`
+    <div class="card card-sm mb-16">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div><span class="font-500">${usadas}</span> <span class="text-muted">/ ${total} sessões realizadas</span></div>
+        <div class="font-500" style="color:var(--teal)">${rest} restantes</div>
+      </div>
+      <div class="session-bar"><div class="session-bar-fill ${barCls}" style="width:${pct}%"></div></div>
+    </div>
+    <div class="section-title">Atendimentos confirmados</div>
+    ${sessoesPac.length===0?'<div class="empty-state" style="padding:20px">Nenhum atendimento confirmado</div>':
+    sessoesPac.map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--brd)">
+      <span class="badge badge-green">✓</span>
+      <span class="font-500">${fmtBR(s.data)}</span>
+      <span class="text-muted">às ${s.horario}</span>
+    </div>`).join('')}`;
+}
+
+// ==================== AGENDA ====================
+function semanaAnterior(){ semanaOffset--; renderAgenda(); }
+function semanaProxima(){ semanaOffset++; renderAgenda(); }
+function semanaHoje(){ semanaOffset=0; renderAgenda(); }
+window.semanaAnterior=semanaAnterior; window.semanaProxima=semanaProxima; window.semanaHoje=semanaHoje;
+
+function getNumSlots(data,horario){
+  if(!agendaManual[data]?.[horario]) return MAX_POR_HORARIO;
+  return MAX_POR_HORARIO+(agendaManual[data][horario]._extras||0);
+}
+
+function getSlotManual(data,horario,slot){
+  if(!agendaManual[data]) agendaManual[data]={};
+  if(!agendaManual[data][horario]) agendaManual[data][horario]={};
+  if(!agendaManual[data][horario][slot]) agendaManual[data][horario][slot]={nome:'',presenca:null};
+  return agendaManual[data][horario][slot];
+}
+
+function setNomeManual(data,horario,slot,nome){
+  getSlotManual(data,horario,slot).nome=nome;
+  saveManual();
+  atualizarTotaisDia(data);
+  atualizarResumoSemana();
+}
+window.setNomeManual=setNomeManual;
+
+async function addSlot(data,horario){
+  if(!agendaManual[data]) agendaManual[data]={};
+  if(!agendaManual[data][horario]) agendaManual[data][horario]={};
+  agendaManual[data][horario]._extras=(agendaManual[data][horario]._extras||0)+1;
+  await saveManual();
+  const colEl=document.getElementById(`col-${data}-${horario}`);
+  if(!colEl) return;
+  const s=getNumSlots(data,horario)-1;
+  getSlotManual(data,horario,s);
+  const novaLinha=document.createElement('div');
+  novaLinha.className='ag-linha vazia';
+  novaLinha.id=`linha-${data}-${horario}-${s}`;
+  novaLinha.className='ag-linha vazia';
+  novaLinha.id=`linha-${data}-${horario}-${s}`;
+  // Build slot and replace placeholder
+  const tmp=document.createElement('div');
+  tmp.innerHTML=buildSlotHTML(data,horario,s);
+  colEl.insertBefore(tmp.firstChild,colEl.lastElementChild);
+}
+window.addSlot=addSlot;
+
+window.togglePresenca=async function togglePresenca(data,horario,slot,tipo){
+  const sl=getSlotManual(data,horario,slot);
+  const eraPres=sl.presenca==='sim';
+  sl.presenca=sl.presenca===tipo?null:tipo;
+  const agora=sl.presenca==='sim';
+
+  // If linked patient and just confirmed presence → deduct session
+  if(sl.pacienteId && agora && !eraPres){
+    const pac=pacientes.find(x=>x.id===sl.pacienteId);
+    if(pac){
+      const rest=getSessoesRestantes(pac);
+      if(rest<=0){
+        alert(`⚠️ ${pac.apelido||pac.nome} não tem sessões disponíveis no pacote!`);
+        sl.presenca=null; // revert
+        saveManual();
+        return;
+      }
+      // Deduct session
+      const updated={...pac, sessoesUsadas:(pac.sessoesUsadas||0)+1};
+      await fbSet('pacientes',pac.id,updated);
+      // Log session history
+      const sessLog={
+        id:uid(), pacienteId:pac.id, pacienteNome:pac.nome,
+        data, horario, confirmado:true,
+        sessoesRestantes:rest-1
+      };
+      await fbSet('agenda',sessLog.id,sessLog);
+    }
+  }
+  // If linked patient and UNconfirming presence → add session back
+  if(sl.pacienteId && eraPres && !agora){
+    const pac=pacientes.find(x=>x.id===sl.pacienteId);
+    if(pac && (pac.sessoesUsadas||0)>0){
+      const updated={...pac, sessoesUsadas:(pac.sessoesUsadas||0)-1};
+      await fbSet('pacientes',pac.id,updated);
+    }
+  }
+
+  await saveManual();
+  // Re-render the line to update badge
+  const el=document.getElementById(`linha-${data}-${horario}-${slot}`);
+  if(el){ const tmp=document.createElement('div'); tmp.innerHTML=buildSlotHTML(data,horario,slot); el.replaceWith(tmp.firstChild); }
+  atualizarTotaisDia(data);
+  atualizarResumoSemana();
+  atualizarAlertCount();
+}
+window.togglePresenca=togglePresenca;
+
+function atualizarTotaisDia(data){
+  const el=document.getElementById('totais-dia-'+data);
+  if(!el) return;
+  let presentes=0,faltas=0,ocupados=0;
+  HORARIOS.forEach(h=>{
+    const total=getNumSlots(data,h);
+    for(let s=0;s<total;s++){
+      const sl=getSlotManual(data,h,s);
+      if(sl.nome.trim()){ ocupados++; if(sl.presenca==='sim') presentes++; if(sl.presenca==='nao') faltas++; }
+    }
+  });
+  const pendentes=ocupados-presentes-faltas;
+  el.innerHTML=`<strong>${presentes}</strong> pres. &bull; <span style="color:var(--red)">${faltas}</span> falta${faltas!==1?'s':''} &bull; ${pendentes} aguard.`;
+}
+
+function atualizarResumoSemana(){
+  const dias=getWeekDays();
+  let totalSem=0,presSem=0,faltaSem=0;
+  dias.forEach(d=>{
+    const data=fmt(d);
+    HORARIOS.forEach(h=>{
+      const total=getNumSlots(data,h);
+      for(let s=0;s<total;s++){
+        const sl=getSlotManual(data,h,s);
+        if(sl.nome.trim()){ totalSem++; if(sl.presenca==='sim') presSem++; if(sl.presenca==='nao') faltaSem++; }
+      }
+    });
+  });
+  const mesAtual=new Date().toISOString().slice(0,7);
+  let totalMes=0,presMes=0,faltaMes=0;
+  Object.keys(agendaManual).forEach(data=>{
+    if(data.slice(0,7)!==mesAtual) return;
+    HORARIOS.forEach(h=>{
+      const total=getNumSlots(data,h);
+      for(let s=0;s<total;s++){
+        const sl=agendaManual[data]?.[h]?.[s];
+        if(sl && sl.nome && sl.nome.trim()){ totalMes++; if(sl.presenca==='sim') presMes++; if(sl.presenca==='nao') faltaMes++; }
+      }
+    });
+  });
+  const el=document.getElementById('agenda-resumo');
+  if(!el) return;
+  el.innerHTML=`
+    <div class="ag-resumo-semana">
+      <div class="titulo">Resumo da semana</div>
+      <div class="ag-resumo-grid">
+        <div class="ag-resumo-item"><div class="rv">${totalSem}</div><div class="rl">Agendados</div></div>
+        <div class="ag-resumo-item"><div class="rv" style="color:#1D9E75">${presSem}</div><div class="rl">Presenças</div></div>
+        <div class="ag-resumo-item"><div class="rv" style="color:var(--red)">${faltaSem}</div><div class="rl">Faltas</div></div>
+        <div class="ag-resumo-item"><div class="rv" style="color:var(--amber)">${totalSem-presSem-faltaSem}</div><div class="rl">Aguardando</div></div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--brd)">
+        <div class="titulo" style="margin-bottom:8px">Acumulado do mês — ${MESES[new Date().getMonth()]}</div>
+        <div class="ag-resumo-mes">
+          <div class="ag-resumo-mes-item"><div class="mv">${totalMes}</div><div class="ml">Total agend.</div></div>
+          <div class="ag-resumo-mes-item"><div class="mv" style="color:var(--teal)">${presMes}</div><div class="ml">Presenças</div></div>
+          <div class="ag-resumo-mes-item"><div class="mv" style="color:var(--red)">${faltaMes}</div><div class="ml">Faltas</div></div>
+          <div class="ag-resumo-mes-item"><div class="mv" style="color:var(--blue)">${presMes>0?(((presMes/(presMes+faltaMes))*100)||0).toFixed(0)+'%':'—'}</div><div class="ml">Taxa presença</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Build a single slot line HTML ──
+window.buildSlotHTML=function buildSlotHTML(ds,h,s){
+  const sl=getSlotManual(ds,h,s);
+  const pacId=sl.pacienteId||null;
+  const pac=pacId?pacientes.find(x=>x.id===pacId):null;
+  const rest=pac?getSessoesRestantes(pac):null;
+  const cls='ag-linha'+(sl.presenca==='sim'?' pres-sim':sl.presenca==='nao'?' pres-nao':(!sl.nome&&!pacId)?' vazia':'');
+  const okAtivo=sl.presenca==='sim'?' ativo':'';
+  const naoAtivo=sl.presenca==='nao'?' ativo':'';
+  const displayNome=pac?(pac.apelido||pac.nome.split(' ')[0]):sl.nome;
+  const linkCls=pacId?' vinculado':'';
+  let sessBadge='';
+  if(pac){
+    const bc=rest===0?'ag-sess-zero':rest===1?'ag-sess-low':'ag-sess-ok';
+    sessBadge=`<span class="ag-sess-badge ${bc}">${rest}x</span>`;
+  }
+  return `<div class="ag-linha ${cls}" id="linha-${ds}-${h}-${s}">
+    <button class="ag-btn-link${linkCls}" title="${pac?'Paciente: '+pac.nome:'Vincular paciente'}" onclick="abrirLinkPaciente('${ds}','${h}',${s},event)">🔗</button>
+    <input class="ag-nome-input" type="text" placeholder="Nome..." value="${escHtml(displayNome)}"
+      onchange="setNomeManual('${ds}','${h}',${s},this.value)"
+      onblur="setNomeManual('${ds}','${h}',${s},this.value)"
+      ${pacId?'style="color:var(--teal);font-weight:500"':''}>
+    ${sessBadge}
+    <button class="ag-btn-pres ag-btn-ok${okAtivo}" title="Presente" onclick="togglePresenca('${ds}','${h}',${s},'sim')">✔</button>
+    <button class="ag-btn-pres ag-btn-falta${naoAtivo}" title="Faltou" onclick="togglePresenca('${ds}','${h}',${s},'nao')">✖</button>
+  </div>`;
+}
+
+// ── Patient link popup ──
+let linkPopupEl=null;
+function fecharLinkPopup(){ if(linkPopupEl){ linkPopupEl.remove(); linkPopupEl=null; } }
+
+function abrirLinkPaciente(data,horario,slot,evt){
+  evt.stopPropagation();
+  fecharLinkPopup();
+  const sl=getSlotManual(data,horario,slot);
+  const popup=document.createElement('div');
+  popup.className='link-popup';
+  popup.innerHTML=`
+    <h4>Vincular paciente</h4>
+    <input type="text" id="link-busca" placeholder="Buscar por nome ou apelido..." oninput="filtrarLinkPac(this.value,'${data}','${horario}',${slot})">
+    <div class="link-pac-list" id="link-pac-list"></div>
+    ${sl.pacienteId?`<button class="link-desvincular" onclick="desvincularPaciente('${data}','${horario}',${slot})">✕ Desvincular paciente</button>`:''}
+  `;
+  document.body.appendChild(popup);
+  linkPopupEl=popup;
+  // Position near the clicked button
+  const rect=evt.target.getBoundingClientRect();
+  const top=Math.min(rect.bottom+4, window.innerHeight-200);
+  popup.style.top=top+'px';
+  popup.style.left=Math.min(rect.left, window.innerWidth-290)+'px';
+  filtrarLinkPac('',data,horario,slot);
+  setTimeout(()=>document.getElementById('link-busca').focus(),50);
+  document.addEventListener('click', fecharLinkPopup, {once:true});
+}
+window.abrirLinkPaciente=abrirLinkPaciente;
+window.fecharLinkPopup=fecharLinkPopup;
+
+function filtrarLinkPac(busca,data,horario,slot){
+  const lista=pacientes.filter(p=>{
+    const b=busca.toLowerCase();
+    return p.nome.toLowerCase().includes(b)||(p.apelido||'').toLowerCase().includes(b);
+  }).slice(0,12);
+  const el=document.getElementById('link-pac-list');
+  if(!el) return;
+  el.innerHTML=lista.map(p=>{
+    const rest=getSessoesRestantes(p);
+    const lc=rest===0?'zero':rest===1?'low':'ok';
+    const label=p.apelido?`${p.apelido} <span style="color:var(--ink4);font-weight:400">(${p.nome.split(' ')[0]})</span>`:p.nome;
+    return `<div class="link-pac-item" onclick="vincularPaciente('${data}','${horario}',${slot},'${p.id}')">
+      <span class="lpi-name">${label}</span>
+      <span class="lpi-sess ${lc}">${rest} sess.</span>
+    </div>`;
+  }).join('') || '<div style="color:var(--ink4);font-size:12px;padding:8px">Nenhum paciente encontrado</div>';
+}
+window.filtrarLinkPac=filtrarLinkPac;
+
+function vincularPaciente(data,horario,slot,pacId){
+  fecharLinkPopup();
+  const sl=getSlotManual(data,horario,slot);
+  sl.pacienteId=pacId;
+  const pac=pacientes.find(x=>x.id===pacId);
+  if(pac) sl.nome=pac.apelido||pac.nome.split(' ')[0];
+  saveManual();
+  // Re-render only that line
+  const el=document.getElementById(`linha-${data}-${horario}-${slot}`);
+  if(el){ const tmp=document.createElement('div'); tmp.innerHTML=buildSlotHTML(data,horario,slot); el.replaceWith(tmp.firstChild); }
+}
+window.vincularPaciente=vincularPaciente;
+
+function desvincularPaciente(data,horario,slot){
+  fecharLinkPopup();
+  const sl=getSlotManual(data,horario,slot);
+  delete sl.pacienteId;
+  saveManual();
+  const el=document.getElementById(`linha-${data}-${horario}-${slot}`);
+  if(el){ const tmp=document.createElement('div'); tmp.innerHTML=buildSlotHTML(data,horario,slot); el.replaceWith(tmp.firstChild); }
+}
+window.desvincularPaciente=desvincularPaciente;
+
+function renderAgenda(){
+  const dias=getWeekDays();
+  const mon=dias[0],fri=dias[4];
+  document.getElementById('week-label').textContent=`${fmtBR(mon)} — ${fmtBR(fri)}`;
+  const hojeStr=fmt(new Date());
+  function diaHeaderCols(){
+    return dias.map(d=>{
+      const ds=fmt(d);
+      const ehHoje=ds===hojeStr;
+      return `<div class="ag-dia-header${ehHoje?' hoje':''}">
+        ${DIAS_SEMANA_FULL[d.getDay()]}<span>${d.getDate()}/${d.getMonth()+1}</span>
+      </div>`;
+    }).join('');
+  }
+  const blocos=HORARIOS.map(h=>{
+    const diaLinhas=dias.map(d=>{
+      const ds=fmt(d);
+      const ehHoje=ds===hojeStr;
+      const totalSlots=getNumSlots(ds,h);
+      const linhas=[];
+      for(let s=0;s<totalSlots;s++){
+        linhas.push(buildSlotHTML(ds,h,s));
+      }
+      linhas.push(`<button class="ag-btn-add-slot" onclick="addSlot('${ds}','${h}')">+ vaga extra</button>`);
+      return `<div class="ag-dia-col${ehHoje?' hoje-col':''}" id="col-${ds}-${h}">${linhas.join('')}</div>`;
+    }).join('');
+    return `<div class="ag-horario-block">
+      <div class="ag-horario-header">
+        <div class="ag-hora-label">${h}</div>
+        <div class="ag-dia-cols">${diaHeaderCols()}</div>
+      </div>
+      <div class="ag-linhas">
+        <div class="ag-hora-pad"></div>
+        <div class="ag-dia-linhas-grid">${diaLinhas}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const totaisDia=`<div style="display:flex;gap:0;background:var(--surface);border:1px solid var(--brd);border-radius:var(--rad);overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow)">
+    <div style="min-width:76px;background:var(--surface2);padding:8px 16px;font-size:11px;font-weight:700;color:var(--ink3);border-right:1px solid var(--brd);display:flex;align-items:center;text-transform:uppercase;letter-spacing:.05em">Total dia</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);flex:1">
+      ${dias.map(d=>{const ds=fmt(d);const ehHoje=ds===hojeStr;return `<div class="ag-totais-dia${ehHoje?' hoje-col':''}" id="totais-dia-${ds}" style="${ehHoje?'background:#fdf5ef':''}">—</div>`;}).join('')}
+    </div>
+  </div>`;
+  document.getElementById('agenda-blocos').innerHTML=blocos+totaisDia;
+  dias.forEach(d=>atualizarTotaisDia(fmt(d)));
+  atualizarResumoSemana();
+}
+
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ==================== ALERTAS ====================
+function getPacientesAlerta(){ return pacientes.filter(p=>getSessoesRestantes(p)<=1); }
+
+function atualizarAlertCount(){
+  const n=getPacientesAlerta().length;
+  document.getElementById('alert-count').textContent=n;
+}
+
+function renderAlertas(){
+  const alerta=getPacientesAlerta();
+  const el=document.getElementById('alertas-list');
+  if(alerta.length===0){ el.innerHTML='<div class="empty-state"><div style="font-size:32px">✅</div><p>Nenhum alerta no momento.</p></div>'; return; }
+  el.innerHTML=alerta.map(p=>{
+    const rest=getSessoesRestantes(p);
+    const isDanger=rest===0;
+    return `<div class="alert-item ${isDanger?'danger':''}" onclick="abrirPaciente('${p.id}')">
+      <span class="alert-icon">${isDanger?'🚫':'⚠️'}</span>
+      <div class="alert-text flex-1">
+        <div class="atitle">${p.nome}</div>
+        <div class="asub">${isDanger?'Pacote ESGOTADO — renove para continuar':'Última sessão disponível — renove em breve'}</div>
+        <div class="asub">${p.diagnostico||''}</div>
+      </div>
+      <div class="text-right"><div class="badge ${isDanger?'badge-danger':'badge-warn'}">${rest} sessão${rest!==1?'s':''}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== RELATÓRIOS ====================
+function getSemanaAtual(){ const mon=getMonday(0); const sun=addDays(mon,4); return {inicio:fmt(mon),fim:fmt(sun)}; }
+function getMesAtual(){ const d=new Date(); return {inicio:fmt(new Date(d.getFullYear(),d.getMonth(),1)),fim:fmt(new Date(d.getFullYear(),d.getMonth()+1,0))}; }
+function getAtendimentosNoPeriodo(ini,fim){ return agenda.filter(a=>a.confirmado && a.data>=ini && a.data<=fim); }
+function getPagamentosNoPeriodo(ini,fim){ return pagamentos.filter(p=>p.data>=ini && p.data<=fim); }
+
+function renderRelatorios(){
+  const sem=getSemanaAtual(); const mes=getMesAtual();
+  const semAtend=getAtendimentosNoPeriodo(sem.inicio,sem.fim);
+  const semPags=getPagamentosNoPeriodo(sem.inicio,sem.fim);
+  const semReceit=semPags.reduce((s,p)=>s+p.valor,0);
+  document.getElementById('rel-sem-stats').innerHTML=`
+    <div class="stat-card green"><div class="label">Receita semana</div><div class="value">${fmtMoney(semReceit)}</div><div class="sub">${fmtBR(sem.inicio)} — ${fmtBR(sem.fim)}</div></div>
+    <div class="stat-card"><div class="label">Atendimentos</div><div class="value">${semAtend.length}</div><div class="sub">confirmados</div></div>
+    <div class="stat-card"><div class="label">Pacotes vendidos</div><div class="value">${semPags.length}</div></div>`;
+  const semRows=semPags.length?semPags.map(p=>`<tr><td>${fmtBR(p.data)}</td><td>${p.pacienteNome}</td><td>${p.pacote} sess.</td><td>${p.pagamento}</td><td style="font-weight:600;color:var(--teal)">${fmtMoney(p.valor)}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--ink4)">Nenhum pagamento nesta semana</td></tr>';
+  document.getElementById('rel-sem-table').innerHTML=`<div class="section-title">Pagamentos da semana</div><table class="report-table"><thead><tr><th>Data</th><th>Paciente</th><th>Pacote</th><th>Pagamento</th><th>Valor</th></tr></thead><tbody>${semRows}</tbody></table>`;
+  const mesAtend=getAtendimentosNoPeriodo(mes.inicio,mes.fim);
+  const mesPags=getPagamentosNoPeriodo(mes.inicio,mes.fim);
+  const mesReceit=mesPags.reduce((s,p)=>s+p.valor,0);
+  const ticketMedio=mesPags.length?mesReceit/mesPags.length:0;
+  document.getElementById('rel-mes-stats').innerHTML=`
+    <div class="stat-card green"><div class="label">Receita mensal</div><div class="value">${fmtMoney(mesReceit)}</div><div class="sub">${MESES[new Date().getMonth()]}</div></div>
+    <div class="stat-card"><div class="label">Atendimentos</div><div class="value">${mesAtend.length}</div></div>
+    <div class="stat-card"><div class="label">Pacotes vendidos</div><div class="value">${mesPags.length}</div></div>
+    <div class="stat-card warn"><div class="label">Ticket médio</div><div class="value">${fmtMoney(ticketMedio)}</div></div>`;
+  const porSemana={};
+  mesPags.forEach(p=>{
+    const d=new Date(p.data+'T00:00:00'); const mon=new Date(d); const day=mon.getDay(); const diff=mon.getDate()-day+(day===0?-6:1); mon.setDate(diff); const key=fmt(mon);
+    if(!porSemana[key]) porSemana[key]={pags:[],total:0};
+    porSemana[key].pags.push(p); porSemana[key].total+=p.valor;
+  });
+  const mesRows=Object.keys(porSemana).sort().map(k=>`<tr><td>Semana de ${fmtBR(k)}</td><td>${porSemana[k].pags.length} pagamentos</td><td style="font-weight:600;color:var(--teal)">${fmtMoney(porSemana[k].total)}</td></tr>`).join('')||'<tr><td colspan="3" style="text-align:center;color:var(--ink4)">Nenhum pagamento este mês</td></tr>';
+  document.getElementById('rel-mes-table').innerHTML=`<div class="section-title">Receita por semana</div><table class="report-table"><thead><tr><th>Período</th><th>Pagamentos</th><th>Total</th></tr></thead><tbody>${mesRows}</tbody></table>`;
+  const pacRows=pacientes.map(p=>{
+    const pags=pagamentos.filter(pg=>pg.pacienteId===p.id);
+    const total=pags.reduce((s,pg)=>s+pg.valor,0);
+    const atend=agenda.filter(a=>a.pacienteId===p.id && a.confirmado).length;
+    const rest=getSessoesRestantes(p);
+    const cls=rest===0?'badge-danger':rest===1?'badge-warn':'badge-green';
+    return `<tr><td>${p.nome}</td><td>${p.diagnostico||'—'}</td><td>${atend}</td><td><span class="badge ${cls}">${rest} restantes</span></td><td style="font-weight:600;color:var(--teal)">${fmtMoney(total)}</td></tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--ink4)">Nenhum paciente cadastrado</td></tr>';
+  document.getElementById('rel-pac-table').innerHTML=`<div class="section-title">Resumo por paciente</div><table class="report-table"><thead><tr><th>Paciente</th><th>Diagnóstico</th><th>Atendimentos</th><th>Sessões</th><th>Total pago</th></tr></thead><tbody>${pacRows}</tbody></table>`;
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard(){
+  const hoje=fmt(new Date()); const sem=getSemanaAtual(); const mes=getMesAtual();
+  const hojeAtend=agenda.filter(a=>a.data===hoje);
+  const hojeConf=hojeAtend.filter(a=>a.confirmado).length;
+  const semReceit=getPagamentosNoPeriodo(sem.inicio,sem.fim).reduce((s,p)=>s+p.valor,0);
+  const mesReceit=getPagamentosNoPeriodo(mes.inicio,mes.fim).reduce((s,p)=>s+p.valor,0);
+  const alertas=getPacientesAlerta();
+  const d=new Date();
+  document.getElementById('dash-date').textContent=`${DIAS_SEMANA_FULL[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+  document.getElementById('sb-date').textContent=`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="label">Pacientes</div><div class="value">${pacientes.length}</div><div class="sub">cadastrados</div></div>
+    <div class="stat-card"><div class="label">Hoje</div><div class="value">${hojeAtend.length}</div><div class="sub">${hojeConf} confirmados</div></div>
+    <div class="stat-card green"><div class="label">Receita semana</div><div class="value">${fmtMoney(semReceit)}</div></div>
+    <div class="stat-card green"><div class="label">Receita mês</div><div class="value">${fmtMoney(mesReceit)}</div></div>
+    <div class="stat-card ${alertas.length>0?'danger':''}"><div class="label">Alertas</div><div class="value">${alertas.length}</div><div class="sub">sessões encerrando</div></div>`;
+  const hojeLista=hojeAtend.map(a=>{
+    const p=pacientes.find(x=>x.id===a.pacienteId);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--brd)">
+      <span style="font-size:12px;font-weight:700;color:var(--teal);min-width:40px">${a.horario}</span>
+      <span class="flex-1 font-500">${p?p.nome:'—'}</span>
+      <span class="badge ${a.confirmado?'badge-green':'badge-info'}">${a.confirmado?'Confirmado':'Agendado'}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('dash-hoje').innerHTML=hojeLista||'<div class="empty-state" style="padding:16px">Sem atendimentos hoje</div>';
+  const alertasHtml=alertas.slice(0,4).map(p=>{
+    const rest=getSessoesRestantes(p);
+    return `<div class="alert-item ${rest===0?'danger':''}" style="margin-bottom:6px;cursor:pointer" onclick="abrirPaciente('${p.id}')">
+      <span>${rest===0?'🚫':'⚠️'}</span>
+      <div class="alert-text"><div class="atitle" style="font-size:12px">${p.nome}</div><div class="asub">${rest===0?'Pacote esgotado':'Última sessão'}</div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('dash-alertas').innerHTML=alertasHtml||'<div class="empty-state" style="padding:16px">Sem alertas</div>';
+  const diasSem=['Seg','Ter','Qua','Qui','Sex'];
+  const mon2=getMonday(0);
+  const rows=diasSem.map((dn,i)=>{
+    const dia=addDays(mon2,i); const ds=fmt(dia);
+    const atends=agenda.filter(a=>a.data===ds).length;
+    const confs=agenda.filter(a=>a.data===ds && a.confirmado).length;
+    const rec=pagamentos.filter(p=>p.data===ds).reduce((s,p)=>s+p.valor,0);
+    return `<tr><td>${dn} ${dia.getDate()}/${dia.getMonth()+1}</td><td>${atends}</td><td>${confs}</td><td style="color:var(--teal);font-weight:600">${rec>0?fmtMoney(rec):'—'}</td></tr>`;
+  }).join('');
+  document.getElementById('dash-financeiro').innerHTML=`<table class="report-table"><thead><tr><th>Dia</th><th>Agendados</th><th>Confirmados</th><th>Receita</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ==================== MODALS ====================
+function abrirModal(id){ document.getElementById(id).classList.add('open'); }
+function fecharModal(id){ document.getElementById(id).classList.remove('open'); }
+window.abrirModal=abrirModal; window.fecharModal=fecharModal;
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',function(e){ if(e.target===this) fecharModal(this.id); });
+});
+
+// ==================== SENHA / AUTH ====================
+async function hashSenha(s){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+let adminAutenticado=false;
+
+function tentarRelatorios(){
+  if(adminAutenticado){ goTo('relatorios'); return; }
+  const hash=localStorage.getItem('fc_senha_hash');
+  if(!hash){ abrirDefinirSenha(); } else { goTo('relatorios'); mostrarBloqueio(); }
+}
+window.tentarRelatorios=tentarRelatorios;
+
+function mostrarBloqueio(){
+  document.getElementById('rel-bloqueado').style.display='block';
+  document.getElementById('rel-conteudo').style.display='none';
+  document.getElementById('input-senha').value='';
+  document.getElementById('senha-erro').style.display='none';
+  setTimeout(()=>document.getElementById('input-senha').focus(),100);
+}
+
+async function verificarSenha(){
+  const val=document.getElementById('input-senha').value;
+  if(!val){ document.getElementById('senha-erro').style.display='block'; return; }
+  const hash=await hashSenha(val);
+  const salvo=localStorage.getItem('fc_senha_hash');
+  if(hash===salvo){
+    adminAutenticado=true;
+    document.getElementById('rel-bloqueado').style.display='none';
+    document.getElementById('rel-conteudo').style.display='block';
+    document.getElementById('rel-lock-icon').style.opacity='0';
+    document.getElementById('senha-erro').style.display='none';
+    renderRelatorios();
+  } else {
+    document.getElementById('senha-erro').style.display='block';
+    document.getElementById('input-senha').value='';
+    document.getElementById('input-senha').focus();
+  }
+}
+window.verificarSenha=verificarSenha;
+
+function sairRelatorios(){ adminAutenticado=false; document.getElementById('rel-lock-icon').style.opacity='.35'; goTo('dashboard'); }
+window.sairRelatorios=sairRelatorios;
+
+function abrirDefinirSenha(){
+  const temSenha=!!localStorage.getItem('fc_senha_hash');
+  document.getElementById('modal-senha-title').textContent=temSenha?'Alterar Senha':'Definir Senha Administrativa';
+  document.getElementById('senha-atual-group').style.display=temSenha?'flex':'none';
+  ['senha-atual','nova-senha','confirma-senha'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('senha-config-erro').style.display='none';
+  abrirModal('modal-senha-config');
+}
+window.abrirDefinirSenha=abrirDefinirSenha;
+
+async function salvarSenha(){
+  const temSenha=!!localStorage.getItem('fc_senha_hash');
+  const nova=document.getElementById('nova-senha').value;
+  const conf=document.getElementById('confirma-senha').value;
+  const erroEl=document.getElementById('senha-config-erro');
+  erroEl.style.display='none';
+  if(temSenha){
+    const atual=document.getElementById('senha-atual').value;
+    if(!atual){ erroEl.textContent='Digite a senha atual.'; erroEl.style.display='block'; return; }
+    const hashAtual=await hashSenha(atual);
+    if(hashAtual!==localStorage.getItem('fc_senha_hash')){ erroEl.textContent='Senha atual incorreta.'; erroEl.style.display='block'; return; }
+  }
+  if(nova.length<4){ erroEl.textContent='A senha deve ter ao menos 4 caracteres.'; erroEl.style.display='block'; return; }
+  if(nova!==conf){ erroEl.textContent='As senhas não coincidem.'; erroEl.style.display='block'; return; }
+  const h=await hashSenha(nova);
+  localStorage.setItem('fc_senha_hash',h);
+  await fbSet('config','senhaAdmin',{hash:h});
+  fecharModal('modal-senha-config');
+  adminAutenticado=true;
+  document.getElementById('rel-lock-icon').style.opacity='0';
+  goTo('relatorios');
+  document.getElementById('rel-bloqueado').style.display='none';
+  document.getElementById('rel-conteudo').style.display='block';
+  renderRelatorios();
+}
+window.salvarSenha=salvarSenha;
+
+
+// ==================== BANCO DE EXERCÍCIOS ====================
+const BANCO_EXERCICIOS = {
+  "Terapia Manual": ["Terapia Manual"],
+  "Eletroterapia": ["Laser","Ultrassom (US)","Magnetoterapia","Circulatório","Breve Intenso","Lombalgia Globus","Epicondilite Globus","Microcorrentes","Eletrólise Percutânea"],
+  "Aquecimento": ["Esteira (CT)","Bike"],
+  "Rolos": ["Rolo — Quadríceps","Rolo — Glúteo","Rolo — Tensor","Rolo — Posterior de Coxa","Rolo — Panturrilha","Rolo — Lombar","Rolo — Escápula","Rolo — Adutor"],
+  "Ativação Mini Band": ["Glúteo Ostra","Flexão de Quadril","Abdução em Pé","Agachamento com Rotação","Flexão Quadril Deitado","Explosivo Posterior","Rotação Externa Isométrico","Rotação Externa com Elevação","Flexão com Rotação Externa"],
+  "Mobilidades MMII": ["Tornozelo na Escada","Tornozelo na Rampa","Tornozelo com Theraband","Posterior Coxa","Posterior Thera Estabilidade","Tensor","Adutor","RF","Adutor Afundo Lateral","Quadril 90°","Quadril Maca Inclinação"],
+  "Mobilidades MMSS": ["Rolo Parede","Theraband Escápula Espaldar","Mobilidade em T","Mobilidade em Y","Bastão Abdução","Bastão Rotação Interna","Bastão Flexão em Pé","Bastão Flexão Maca","Gato em 4 Apoios","Corda Polia"],
+  "Tornozelo / Pé": ["Toalha","Andar no Rolo","Bolinha Fáscia","MB Rotação Externa","Tibial","Circundução","Tibial Posterior","Solear Taquinho","Solear Espaldar","Solear TRX","Panturrilha Normal","Panturrilha Funcional","Panturrilha Ballet","Panturrilha Excêntrica","Panturrilha Corrida Espaldar","Panturrilha Leg Press","Panturrilha Theraband","Panturrilha Funcional 3 Tipos"],
+  "Joelho": ["CCF","MRA Excêntrica","MRA Pirâmide","MRA Normal","MRA 0 a 30°","VMO 0 a 30°","VMO Parede","Cadeira Flexora","Posterior Keiser","Borrachão Keiser","DV Keiser","Extensão Keiser","Leg Press","Leg Press Unilateral","Leg Press Saltando","Agachamento Bolão","Búlgaro","Spanish Squat","SLR Isométrico","SLR Normal","Quad Set","Quad Flash","Extensão Ativa","Flexão Ativa","Skate","Air Squat","Tração Keiser","Back Squat","Cadeira Abdutora","Cadeira Adutora","Step Up","Step Down","Afundo","Afundo Andando"],
+  "Quadril": ["Adutor Keiser","Adutor no Alto","Rosan","Abdução Sem Segurar"],
+  "Lombar": ["Quadrado Lombar","Serrote","Perdigueiro","Abdominal Isostretching","Abdominal 90°","Abdominal Dissociação","Ponte DV","Ponte Bolão","Ponte Lateral","Ponte DV com Bolão","Auto Crescimento"],
+  "Ombro": ["Pendular","Rolo Parede","Borrachinha 4 Tipos","Borrachinha RE","Remada Bilateral","Remada Unilateral","Empurrada","Elevação Lateral","Elevação Frontal","Bíceps","Tríceps","Rotação Externa DL","Serrátil","Romboide","Estabilidade KTB 90°","Puxada Superior Keiser Ajoelhado","Pull Down Keiser","Remada TRX"],
+  "Propriocepção": ["Balancinho","Freeman Quadrado","Freeman Redondo","CE 4 Tipos","CE Trote","CE 1,2,3 Para","CE 1,2,3 Salta e Para","CE Trote Para no 5","CE Edmundo","CE Leg Modificado","CO Normal","CO 30\"x30\"","CO Pisando","CO Trote Para no 5","CO Técnico 2 Tipos"]
+};
+
+// ==================== FISIOTERAPEUTAS ====================
+let fisioterapeutas = JSON.parse(localStorage.getItem('fc_fisios')||'[]');
+function saveFisios(){ localStorage.setItem('fc_fisios',JSON.stringify(fisioterapeutas)); }
+
+// ==================== PRESCRIÇÕES ====================
+// prescricoes[pacienteId] = [ {id, data, fisioId, fisioNome, fisioCrefito, exercicios:[], obs, assinatura} ]
+let prescricoes = {};
+
+// Firebase listeners for fisios and prescricoes
+function initPrescListeners(){
+  const { onSnapshot, collection, doc } = window._fbImports;
+  const db = window._db;
+  onSnapshot(collection(db,'fisioterapeutas'), snap=>{
+    fisioterapeutas=snap.docs.map(d=>d.data());
+    localStorage.setItem('fc_fisios',JSON.stringify(fisioterapeutas));
+  });
+  onSnapshot(collection(db,'prescricoes'), snap=>{
+    prescricoes={};
+    snap.docs.forEach(d=>{
+      const p=d.data();
+      if(!prescricoes[p.pacienteId]) prescricoes[p.pacienteId]=[];
+      prescricoes[p.pacienteId].push(p);
+    });
+    // Sort by date desc
+    Object.keys(prescricoes).forEach(k=>prescricoes[k].sort((a,b)=>b.data.localeCompare(a.data)));
+  });
+}
+
+async function fbSetPresc(id, data){
+  const { doc, setDoc } = window._fbImports;
+  await setDoc(doc(window._db,'prescricoes',id), data);
+}
+
+// current session being edited
+let prescSessaoAtual = null; // {pacienteId, data, exercicios:[]}
+let prescFisioAtual = null;
+let sigPad = null;
+
+// ==================== RENDER PRESCRIÇÃO (v2) ====================
+function renderPrescricao(){
+  if(!currentPacienteId){
+    document.getElementById('prescricao-content').innerHTML='<p class="text-muted" style="padding:20px">Salve o paciente primeiro.</p>';
+    return;
+  }
+  const hoje=fmt(new Date());
+  if(!prescSessaoAtual||prescSessaoAtual.pacienteId!==currentPacienteId){
+    prescSessaoAtual={pacienteId:currentPacienteId,data:hoje,exercicios:[],obs:''};
+  }
+  const pac=pacientes.find(x=>x.id===currentPacienteId);
+  const historicoList=(prescricoes[currentPacienteId]||[]);
+
+  document.getElementById('prescricao-content').innerHTML=`
+    <div class="presc-wrap">
+      <!-- ESQUERDO: banco -->
+      <div class="presc-left">
+        <div class="presc-left-head">
+          <input type="text" placeholder="🔍 Buscar exercício..." oninput="renderBancoEx(this.value)" id="presc-busca">
+        </div>
+        <div class="presc-banco" id="presc-banco"></div>
+      </div>
+      <!-- DIREITO: sessão -->
+      <div class="presc-right">
+        <div class="presc-right-head">
+          <div>
+            <div class="presc-right-head-title">Nova Sessão — ${pac?pac.nome:''}</div>
+            <div class="presc-right-head-sub">Clique no exercício ao lado para adicionar ↓</div>
+          </div>
+          <input type="date" value="${prescSessaoAtual.data}"
+            onchange="prescSessaoAtual.data=this.value"
+            style="padding:5px 8px;border:1.5px solid var(--brd);border-radius:var(--rad-sm);font-size:12px;font-family:'Barlow',sans-serif">
+        </div>
+        <div class="presc-right-body" id="presc-lista">
+          <div class="presc-empty" id="presc-empty">← Selecione exercícios no painel ao lado</div>
+        </div>
+        <!-- FOOTER: obs + fisio + assinatura + botões -->
+        <!-- Campo exercício personalizado -->
+        <div style="padding:6px 12px;border-top:1px solid var(--brd);background:var(--surface2);display:flex;gap:8px;flex-shrink:0">
+          <input type="text" id="presc-custom-input"
+            placeholder="+ Adicionar exercício não listado..."
+            style="flex:1;padding:6px 10px;border:1.5px dashed var(--brd);border-radius:var(--rad-sm);font-size:12px;font-family:'Barlow',sans-serif;background:var(--surface)"
+            onkeydown="if(event.key==='Enter')adicionarExCustom()"
+            onfocus="this.style.borderStyle='solid';this.style.borderColor='var(--teal-md)'"
+            onblur="this.style.borderStyle='dashed';this.style.borderColor='var(--brd)'">
+          <button class="btn btn-secondary btn-sm" onclick="adicionarExCustom()">Adicionar</button>
+        </div>
+        <div class="presc-right-foot">
+          <textarea class="presc-foot-obs" id="presc-obs-sessao"
+            placeholder="Observações da sessão (evolução, intercorrências...)"
+            oninput="prescSessaoAtual.obs=this.value">${prescSessaoAtual.obs||''}</textarea>
+          <div class="presc-foot-row">
+            <div>
+              <div style="font-size:10px;font-weight:700;color:var(--ink4);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px">Fisioterapeuta</div>
+              <div class="presc-fisio-sel" id="presc-fisio-chips">${renderChipsFisio()}</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="limparSessaoAtual()">Descartar</button>
+              <button class="btn btn-primary btn-sm" onclick="salvarSessao()">💾 Salvar Sessão</button>
+            </div>
+          </div>
+          <div class="presc-sign-wrap">
+            <div class="presc-sign-label">
+              <span>Assinatura Digital</span>
+              <span style="cursor:pointer;color:var(--teal);font-size:11px" onclick="limparAssinatura()">Limpar</span>
+            </div>
+            <canvas class="sig-cv" id="sig-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- HISTÓRICO + FISIOS abaixo do grid -->
+    <div style="padding:14px 0">
+      ${historicoList.length>0?`
+        <div class="section-title">Histórico de Sessões (${historicoList.length})</div>
+        <div class="presc-hist-wrap">${renderHistoricoPresc(historicoList)}</div>
+      `:''}
+      <div class="fisio-mgmt">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div class="section-title" style="margin:0">Fisioterapeutas</div>
+          <button class="btn btn-secondary btn-sm" onclick="abrirModalFisio()">+ Cadastrar</button>
+        </div>
+        <div id="fisios-lista">${renderFisiosList()}</div>
+      </div>
+    </div>
+  `;
+  renderBancoEx('');
+  initSigPad();
+  // Re-render exercicios já adicionados
+  prescSessaoAtual.exercicios.forEach(ex=>appendExCard(ex));
+}
+window.renderPrescricao=renderPrescricao;
+
+// ── Banco de exercícios ──
+function renderBancoEx(busca){
+  const bl=busca.toLowerCase();
+  let html='';
+  Object.keys(BANCO_EXERCICIOS).forEach(cat=>{
+    const exs=BANCO_EXERCICIOS[cat].filter(e=>!bl||e.toLowerCase().includes(bl)||cat.toLowerCase().includes(bl));
+    if(!exs.length) return;
+    const open=!!bl;
+    html+=`<div class="presc-grp-head" onclick="toggleGrp(this)">
+      <span>${cat}</span><span>${open?'▾':'▸'}</span>
+    </div>
+    <div class="presc-grp-body${open?'':' collapsed'}">`;
+    exs.forEach(ex=>{
+      html+=`<button class="presc-ex-btn" onclick="adicionarExercicio('${escHtml(ex)}','${escHtml(cat)}')">${ex}</button>`;
+    });
+    html+='</div>';
+  });
+  const el=document.getElementById('presc-banco');
+  if(el) el.innerHTML=html||'<div style="padding:16px;font-size:12px;color:var(--ink4)">Nenhum resultado</div>';
+}
+window.renderBancoEx=renderBancoEx;
+
+function toggleGrp(el){
+  const body=el.nextElementSibling;
+  if(!body) return;
+  const collapsed=body.classList.toggle('collapsed');
+  el.querySelector('span:last-child').textContent=collapsed?'▸':'▾';
+}
+window.toggleGrp=toggleGrp;
+
+// ── Adicionar exercício ──
+function adicionarExercicio(nome,cat){
+  const id='ex-'+uid();
+  const ex={id,nome,cat,series:3,repTipo:'reps',repVal:15,obs:''};
+  prescSessaoAtual.exercicios.push(ex);
+  appendExCard(ex);
+}
+window.adicionarExercicio=adicionarExercicio;
+
+function appendExCard(ex){
+  const empty=document.getElementById('presc-empty');
+  if(empty) empty.remove();
+  const lista=document.getElementById('presc-lista');
+  if(!lista) return;
+  const card=document.createElement('div');
+  card.className='presc-card';
+  card.id=ex.id;
+  card.draggable=true;
+  card.innerHTML=buildCardHTML(ex);
+  card.addEventListener('dragstart',onDragStart);
+  card.addEventListener('dragover',onDragOver);
+  card.addEventListener('drop',onDrop);
+  card.addEventListener('dragend',onDragEnd);
+  lista.appendChild(card);
+}
+
+function buildCardHTML(ex){
+  return `
+    <div class="presc-card-top">
+      <span class="presc-drag-handle" title="Arraste para reordenar">⠿</span>
+      <div class="presc-card-name">${ex.nome} <span class="presc-card-cat">— ${ex.cat}</span></div>
+      <button class="presc-card-del" onclick="removerEx('${ex.id}')">✕</button>
+    </div>
+    <div class="presc-card-params">
+      <div class="presc-pfield">
+        <label>Séries</label>
+        <input type="number" min="1" max="30" value="${ex.series}"
+          onchange="updateEx('${ex.id}','series',+this.value)">
+      </div>
+      <div class="presc-pfield">
+        <label>${ex.repTipo==='reps'?'Repetições':'Tempo (seg)'}</label>
+        <input type="number" min="1" value="${ex.repVal}"
+          onchange="updateEx('${ex.id}','repVal',+this.value)">
+      </div>
+      <div class="presc-toggle">
+        <button class="presc-toggle-btn${ex.repTipo==='reps'?' on':''}"
+          onclick="toggleRepTipo('${ex.id}','reps')">Reps</button>
+        <button class="presc-toggle-btn${ex.repTipo==='seg'?' on':''}"
+          onclick="toggleRepTipo('${ex.id}','seg')">Seg</button>
+      </div>
+      <textarea class="presc-card-obs" placeholder="Observação..."
+        onchange="updateEx('${ex.id}','obs',this.value)">${escHtml(ex.obs)}</textarea>
+    </div>`;
+}
+
+function adicionarExCustom(){
+  const input=document.getElementById('presc-custom-input');
+  const nome=(input?input.value:'').trim();
+  if(!nome) return;
+  adicionarExercicio(nome,'Personalizado');
+  if(input) input.value='';
+}
+window.adicionarExCustom=adicionarExCustom;
+
+function updateEx(id,field,val){
+  const ex=prescSessaoAtual.exercicios.find(e=>e.id===id);
+  if(ex) ex[field]=val;
+}
+window.updateEx=updateEx;
+
+function toggleRepTipo(id,tipo){
+  const ex=prescSessaoAtual.exercicios.find(e=>e.id===id);
+  if(!ex) return;
+  ex.repTipo=tipo;
+  const card=document.getElementById(id);
+  if(card) card.innerHTML=buildCardHTML(ex);
+}
+window.toggleRepTipo=toggleRepTipo;
+
+function removerEx(id){
+  prescSessaoAtual.exercicios=prescSessaoAtual.exercicios.filter(e=>e.id!==id);
+  const card=document.getElementById(id);
+  if(card) card.remove();
+  const lista=document.getElementById('presc-lista');
+  if(lista&&!lista.querySelector('.presc-card')){
+    lista.innerHTML='<div class="presc-empty" id="presc-empty">← Selecione exercícios no painel ao lado</div>';
+  }
+}
+window.removerEx=removerEx;
+
+// ── Drag & Drop ──
+let dragSrc=null;
+function onDragStart(e){ dragSrc=this; this.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; }
+function onDragOver(e){ e.preventDefault(); e.dataTransfer.dropEffect='move'; this.classList.add('drag-over'); }
+function onDrop(e){
+  e.stopPropagation();
+  if(dragSrc!==this){
+    const lista=document.getElementById('presc-lista');
+    const cards=[...lista.querySelectorAll('.presc-card')];
+    const fromIdx=cards.indexOf(dragSrc);
+    const toIdx=cards.indexOf(this);
+    if(fromIdx<toIdx) lista.insertBefore(dragSrc,this.nextSibling);
+    else lista.insertBefore(dragSrc,this);
+    // Sync order to array
+    const newOrder=[...lista.querySelectorAll('.presc-card')].map(c=>c.id);
+    prescSessaoAtual.exercicios.sort((a,b)=>newOrder.indexOf(a.id)-newOrder.indexOf(b.id));
+  }
+  this.classList.remove('drag-over');
+}
+function onDragEnd(){ this.classList.remove('dragging'); document.querySelectorAll('.presc-card').forEach(c=>c.classList.remove('drag-over')); }
+
+// ── Assinatura ──
+function initSigPad(){
+  const canvas=document.getElementById('sig-canvas');
+  if(!canvas) return;
+  // Set internal resolution
+  const w=canvas.offsetWidth||560; canvas.width=w*2; canvas.height=140;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(2,2);
+  let drawing=false;
+  const getXY=(e)=>{
+    const r=canvas.getBoundingClientRect();
+    const scX=canvas.width/(2*r.width);
+    const scY=canvas.height/(2*r.height);
+    const src=e.touches?e.touches[0]:e;
+    return [(src.clientX-r.left)*scX,(src.clientY-r.top)*scY];
+  };
+  canvas.onmousedown=e=>{drawing=true;ctx.beginPath();ctx.moveTo(...getXY(e))};
+  canvas.onmousemove=e=>{if(!drawing)return;ctx.lineTo(...getXY(e));ctx.strokeStyle='#1a1710';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.stroke()};
+  canvas.onmouseup=canvas.onmouseleave=()=>drawing=false;
+  canvas.ontouchstart=e=>{e.preventDefault();drawing=true;ctx.beginPath();ctx.moveTo(...getXY(e))};
+  canvas.ontouchmove=e=>{e.preventDefault();if(!drawing)return;ctx.lineTo(...getXY(e));ctx.strokeStyle='#1a1710';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.stroke()};
+  canvas.ontouchend=()=>drawing=false;
+}
+function limparAssinatura(){
+  const c=document.getElementById('sig-canvas');
+  if(c) c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+window.limparAssinatura=limparAssinatura;
+
+// ── Fisioterapeutas chips ──
+function renderChipsFisio(){
+  if(!fisioterapeutas.length) return '<span style="font-size:12px;color:var(--ink4)">Cadastre um fisioterapeuta abaixo ↓</span>';
+  return fisioterapeutas.map(f=>`
+    <button class="presc-fisio-chip${prescFisioAtual===f.id?' on':''}"
+      onclick="selecionarFisio('${f.id}')">${f.nome.split(' ')[0]}<span style="font-size:9px;opacity:.7"> ${f.crefito}</span>
+    </button>`).join('');
+}
+function selecionarFisio(id){
+  prescFisioAtual=prescFisioAtual===id?null:id;
+  const chips=document.getElementById('presc-fisio-chips');
+  if(chips) chips.innerHTML=renderChipsFisio();
+}
+window.selecionarFisio=selecionarFisio;
+
+function renderFisiosList(){
+  if(!fisioterapeutas.length) return '<p style="font-size:12px;color:var(--ink4)">Nenhum fisioterapeuta cadastrado.</p>';
+  return fisioterapeutas.map(f=>`
+    <div class="fisio-row">
+      <div class="fisio-av">${f.nome.slice(0,2).toUpperCase()}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">${f.nome}</div><div style="font-size:11px;color:var(--ink3)">CREFITO: ${f.crefito}${f.esp?' · '+f.esp:''}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="removerFisio('${f.id}')">Remover</button>
+    </div>`).join('');
+}
+
+async function removerFisio(id){
+  if(!confirm('Remover fisioterapeuta?')) return;
+  fisioterapeutas=fisioterapeutas.filter(f=>f.id!==id);
+  localStorage.setItem('fc_fisios',JSON.stringify(fisioterapeutas));
+  const {deleteDoc,doc}=window._fbImports;
+  await deleteDoc(doc(window._db,'fisioterapeutas',id));
+  renderPrescricao();
+  if(document.getElementById('page-fisios')&&document.getElementById('page-fisios').classList.contains('active')) renderPageFisios();
+}
+window.removerFisio=removerFisio;
+
+function abrirModalFisio(){
+  if(document.getElementById('modal-fisio')) return;
+  const m=document.createElement('div');
+  m.className='modal-overlay open'; m.id='modal-fisio';
+  m.innerHTML=`<div class="modal" style="max-width:420px">
+    <div class="modal-header"><h3>Cadastrar Fisioterapeuta</h3>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('modal-fisio').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="form-group"><label>Nome Completo *</label><input type="text" id="fisio-nome" placeholder="Nome"></div>
+        <div class="form-group"><label>CREFITO *</label><input type="text" id="fisio-crefito" placeholder="Ex: 3-12345-F"></div>
+        <div class="form-group"><label>Especialidade</label><input type="text" id="fisio-esp" placeholder="Fisioterapia Esportiva"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-fisio').remove()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarFisio()">Salvar</button>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{ if(e.target===m) m.remove(); });
+}
+window.abrirModalFisio=abrirModalFisio;
+
+async function salvarFisio(){
+  const nome=(document.getElementById('fisio-nome').value||'').trim();
+  const crefito=(document.getElementById('fisio-crefito').value||'').trim();
+  if(!nome||!crefito){ alert('Nome e CREFITO obrigatórios'); return; }
+  const id=uid();
+  const fisio={id,nome,crefito,esp:document.getElementById('fisio-esp').value||''};
+  await window._fbSet('fisioterapeutas',id,fisio);
+  fisioterapeutas.push(fisio);
+  localStorage.setItem('fc_fisios',JSON.stringify(fisioterapeutas));
+  document.getElementById('modal-fisio').remove();
+  renderPrescricao();
+  // Also refresh fisios page if open
+  if(document.getElementById('page-fisios').classList.contains('active')) renderPageFisios();
+}
+window.salvarFisio=salvarFisio;
+
+async function salvarSessao(){
+  if(!prescSessaoAtual.exercicios.length){ alert('Adicione ao menos um exercício.'); return; }
+  const fisio=fisioterapeutas.find(f=>f.id===prescFisioAtual);
+  const canvas=document.getElementById('sig-canvas');
+  const assinatura=canvas?canvas.toDataURL():'';
+  const sessao={
+    id:uid(), pacienteId:currentPacienteId,
+    data:prescSessaoAtual.data,
+    fisioId:fisio?fisio.id:'', fisioNome:fisio?fisio.nome:'Não informado',
+    fisioCrefito:fisio?fisio.crefito:'',
+    exercicios:prescSessaoAtual.exercicios.map(e=>({...e})),
+    obs:prescSessaoAtual.obs||'', assinatura
+  };
+  await fbSetPresc(sessao.id,sessao);
+  if(!prescricoes[currentPacienteId]) prescricoes[currentPacienteId]=[];
+  prescricoes[currentPacienteId].unshift(sessao);
+  prescSessaoAtual={pacienteId:currentPacienteId,data:fmt(new Date()),exercicios:[],obs:''};
+  prescFisioAtual=null;
+  renderPrescricao();
+}
+window.salvarSessao=salvarSessao;
+
+function limparSessaoAtual(){
+  prescSessaoAtual={pacienteId:currentPacienteId,data:fmt(new Date()),exercicios:[],obs:''};
+  renderPrescricao();
+}
+window.limparSessaoAtual=limparSessaoAtual;
+
+function renderHistoricoPresc(list){
+  return list.map((s,i)=>`
+    <div class="presc-hist-card">
+      <div class="presc-hist-hd" onclick="toggleHistItem(this)">
+        <div class="presc-hist-hd-left">
+          <span class="num">Sessão ${list.length-i}</span>
+          <span class="dt">${fmtBR(s.data)}</span>
+          <span class="cnt">${s.exercicios.length} exercício${s.exercicios.length!==1?'s':''}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${s.fisioNome&&s.fisioNome!=='Não informado'?`<span style="font-size:11px;font-weight:600;color:var(--teal)">✍ ${s.fisioNome}</span>`:''}
+          <span style="color:var(--ink4)">▾</span>
+        </div>
+      </div>
+      <div class="presc-hist-bd">
+        ${s.exercicios.map(e=>`
+          <div class="presc-hist-ex-row">
+            <span class="hn">${e.nome}</span>
+            <span class="hp">${e.series}×${e.repVal}${e.repTipo==='seg'?'seg':'rep'}</span>
+            ${e.obs?`<span style="font-size:11px;color:var(--ink3)">${e.obs}</span>`:''}
+          </div>`).join('')}
+        ${s.obs?`<div style="margin-top:8px;padding:7px 10px;background:var(--surface2);border-radius:var(--rad-xs);font-size:12px;color:var(--ink2)">📝 ${s.obs}</div>`:''}
+        ${s.assinatura&&s.assinatura.length>200?`<img class="presc-sign-img" src="${s.assinatura}"><div style="font-size:11px;color:var(--ink4);margin-top:2px">${s.fisioCrefito?'CREFITO: '+s.fisioCrefito:''}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+window.renderHistoricoPresc=renderHistoricoPresc;
+
+function toggleHistItem(el){
+  const body=el.nextElementSibling;
+  if(!body) return;
+  body.style.display=body.style.display==='none'?'block':'none';
+  const arr=el.querySelectorAll('span');
+  arr[arr.length-1].textContent=body.style.display==='none'?'▾':'▴';
+}
+window.toggleHistItem=toggleHistItem;
+
+
+// ==================== PÁGINA FISIOTERAPEUTAS ====================
+function renderPageFisios(){
+  const el=document.getElementById('page-fisios-lista');
+  if(!el) return;
+  if(!fisioterapeutas.length){
+    el.innerHTML=`<div class="empty-state">
+      <div style="font-size:40px">🩺</div>
+      <p>Nenhum fisioterapeuta cadastrado ainda.</p>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="abrirModalFisio()">+ Cadastrar primeiro fisio</button>
+    </div>`;
+    return;
+  }
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+    ${fisioterapeutas.map(f=>`
+      <div class="card" style="padding:18px 20px;display:flex;align-items:center;gap:14px">
+        <div style="width:48px;height:48px;border-radius:14px;background:var(--teal);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:-.5px">
+          ${f.nome.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.nome}</div>
+          <div style="font-size:12px;color:var(--ink3);margin-top:3px">CREFITO: <strong>${f.crefito}</strong></div>
+          ${f.esp?`<div style="font-size:11px;color:var(--ink4);margin-top:2px">${f.esp}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn btn-secondary btn-sm" onclick="editarFisio('${f.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="removerFisio('${f.id}')">Remover</button>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+window.renderPageFisios=renderPageFisios;
+
+function editarFisio(id){
+  const f=fisioterapeutas.find(x=>x.id===id);
+  if(!f) return;
+  if(document.getElementById('modal-fisio')) document.getElementById('modal-fisio').remove();
+  const m=document.createElement('div');
+  m.className='modal-overlay open'; m.id='modal-fisio';
+  m.innerHTML=`<div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>Editar Fisioterapeuta</h3>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('modal-fisio').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="form-group"><label>Nome Completo *</label><input type="text" id="fisio-nome" value="${f.nome}" placeholder="Nome"></div>
+        <div class="form-group"><label>CREFITO *</label><input type="text" id="fisio-crefito" value="${f.crefito}" placeholder="Ex: 3-12345-F"></div>
+        <div class="form-group"><label>Especialidade</label><input type="text" id="fisio-esp" value="${f.esp||''}" placeholder="Fisioterapia Esportiva"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-fisio').remove()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarFisioEdicao('${f.id}')">Salvar</button>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{ if(e.target===m) m.remove(); });
+}
+window.editarFisio=editarFisio;
+
+async function salvarFisioEdicao(id){
+  const nome=(document.getElementById('fisio-nome').value||'').trim();
+  const crefito=(document.getElementById('fisio-crefito').value||'').trim();
+  if(!nome||!crefito){ alert('Nome e CREFITO obrigatórios'); return; }
+  const fisio={id,nome,crefito,esp:document.getElementById('fisio-esp').value||''};
+  await window._fbSet('fisioterapeutas',id,fisio);
+  const idx=fisioterapeutas.findIndex(f=>f.id===id);
+  if(idx>=0) fisioterapeutas[idx]=fisio;
+  localStorage.setItem('fc_fisios',JSON.stringify(fisioterapeutas));
+  document.getElementById('modal-fisio').remove();
+  renderPageFisios();
+}
+window.salvarFisioEdicao=salvarFisioEdicao;
+
+// ==================== INIT ====================
+showLoading('Conectando ao banco de dados...');
+initListeners();
+
+</script>
+
+
+</body></html>
